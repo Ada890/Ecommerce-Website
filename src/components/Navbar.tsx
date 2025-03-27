@@ -31,7 +31,7 @@ const Navbar: React.FC = () => {
         : 'oklch(0.2 0.1 278.697)';      // dark mode: darker navy blue
 
     return (
-        <nav className="shadow rounded-lg overflow-hidden" style={{ backgroundColor: navbarColor }}>
+        <nav className="fixed top-0 w-full z-50 shadow rounded-lg overflow-hidden" style={{ backgroundColor: navbarColor }}>
             <div className="container mx-auto px-4 py-3 flex items-center justify-between">
                 {/* Mobile: Hamburger Icon */}
                 <button onClick={toggleSidebar} className="md:hidden text-white text-2xl">

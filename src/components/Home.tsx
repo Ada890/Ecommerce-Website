@@ -2,6 +2,7 @@ import React from 'react';
 import Layout from "./Layout.tsx";
 import HeroSection from "./HeroSection.tsx";
 import ProductCard from "./ProductCard.tsx";
+import Testimonial from "./Testimonial.tsx";
 
 const Home: React.FC = () => {
 
@@ -9,6 +10,7 @@ const Home: React.FC = () => {
         <Layout>
             <HeroSection />
             <ProductCard />
+            <Testimonial />
         </Layout>
     );
 };
