@@ -1,8 +1,8 @@
 import React from 'react';
-import Layout from "./Layout.tsx";
-import HeroSection from "./HeroSection.tsx";
-import ProductCard from "./ProductCard.tsx";
-import Testimonial from "./Testimonial.tsx";
+import Layout from "../components/Layout.tsx";
+import HeroSection from "../components/HeroSection.tsx";
+import ProductCard from "../components/ProductCard.tsx";
+import Testimonial from "../components/Testimonial.tsx";
 
 const Home: React.FC = () => {
 

@@ -2,8 +2,8 @@ import { createContext } from "react";
 import { StateValue } from "../types/type.ts";
 
 const defaultState: StateValue = {
-    name: "Default Name",
-    class: "Default Class",
+    mode: "light",
+    toggleMode: () => {}
 };
 
 const MyContext = createContext<StateValue>(defaultState);
