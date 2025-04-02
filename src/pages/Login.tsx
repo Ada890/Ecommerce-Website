@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Transition } from '@headlessui/react';
-import logo from '../assets/logo.png';
-import bgImage from '../assets/bg_login.jpg';
+import logo from '@assets/logo.png';
+import bgImage from '@assets/bg_login.jpg';
 
 const Login: React.FC = () => {
     const [identifier, setIdentifier] = useState('');
@@ -15,7 +15,7 @@ const Login: React.FC = () => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log('Logging in with:', { identifier, password });
+        // console.log('Logging in with:', { identifier, password });
     };
 
     return (

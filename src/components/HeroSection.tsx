@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import MyContext from '../context/myContext';
+import MyContext from '@context/myContext.ts';
 
 const HeroSection: React.FC = () => {
     const { mode } = useContext(MyContext);

@@ -14,6 +14,7 @@ import MyState from "./context/MyState.tsx";
 import AllProducts from "./components/AllProducts.tsx";
 import Login from "./pages/Login.tsx";
 import Signup from "./pages/Signup.tsx";
+import ProductInfo from "@pages/ProductInfo.tsx";
 // import Layout from "./components/Layout.tsx";
 
 
@@ -26,6 +27,7 @@ const App: React.FC = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/allproducts" element={<AllProducts />} />
+                    <Route path="/productInfo/:id" element={<ProductInfo />} />
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/dashboard" element={<DashBoard />} />

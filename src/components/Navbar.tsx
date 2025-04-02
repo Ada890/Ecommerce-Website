@@ -14,8 +14,8 @@ import {
     FaSignOutAlt
 } from 'react-icons/fa';
 import { STORE_NAME } from '../constants';
-import logo from '../assets/logo.png';
-import MyContext from '../context/myContext';
+import logo from '@assets/logo.png';
+import MyContext from '@context/myContext.ts';
 
 const Navbar: React.FC = () => {
     const { mode, toggleMode } = useContext(MyContext);

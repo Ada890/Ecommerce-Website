@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
-import logo from '../assets/logo.png'; // Adjust the path as needed
-import bgImage from '../assets/bg_login.jpg'; // Background image
+import logo from '@assets/logo.png'; // Adjust the path as needed
+import bgImage from '@assets/bg_login.jpg'; // Background image
 
 const Signup: React.FC = () => {
     const [name, setName] = useState('');
@@ -19,8 +19,8 @@ const Signup: React.FC = () => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: Implement signup logic here
-        console.log('Signing up with:', { name, phone, email, password, confirmPassword });
+        // // TODO: Implement signup logic here
+        // console.log('Signing up with:', { name, phone, email, password, confirmPassword });
     };
 
     return (

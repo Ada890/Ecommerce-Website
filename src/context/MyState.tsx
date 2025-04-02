@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import MyContext from '../context/myContext';
-import { MyStateProps } from "../types/type";
+import MyContext from './myContext.ts';
+import { MyStateProps } from "../types/type.ts";
 
 const MyState: React.FC<MyStateProps> = ({ children }) => {
     const [mode, setMode] = useState<string>('light');

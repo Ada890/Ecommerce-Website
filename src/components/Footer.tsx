@@ -1,9 +1,9 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
-import logo from '../assets/logo.png';
+import logo from '@assets/logo.png';
 import { STORE_NAME, SUPPORT } from '../constants';
-import MyContext from '../context/myContext';
+import MyContext from '@context/myContext.ts';
 
 const Footer: React.FC = () => {
     const { mode } = useContext(MyContext);

@@ -8,3 +8,12 @@ export interface StateValue {
 export interface MyStateProps {
     children: ReactNode;
 }
+
+export interface Product {
+    id: number;
+    title: string;
+    description: string;
+    tags: string[];
+    price: number;
+    imageUrl?: string[];
+}
