@@ -14,6 +14,13 @@ const ProductInfo: React.FC = () => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
     const [isWishlisted, setIsWishlisted] = useState(false);
 
+    // Dummy states for color, size, and quantity options
+    const colors = ['red', 'blue', 'green', 'yellow', 'black'];
+    const sizes = ['S', 'M', 'L', 'XL', '2XL'];
+    const [selectedColor, setSelectedColor] = useState<string>(colors[0]);
+    const [selectedSize, setSelectedSize] = useState<string>(sizes[1]);
+    const [quantity, setQuantity] = useState<number>(1);
+
     if (!product) {
         return (
             <div className="p-4 text-center">
@@ -30,6 +37,14 @@ const ProductInfo: React.FC = () => {
 
     const toggleWishlist = () => {
         setIsWishlisted(!isWishlisted);
+    };
+
+    const decreaseQuantity = () => {
+        if (quantity > 1) setQuantity(quantity - 1);
+    };
+
+    const increaseQuantity = () => {
+        setQuantity(quantity + 1);
     };
 
     return (
@@ -62,7 +77,7 @@ const ProductInfo: React.FC = () => {
                                 <button
                                     key={index}
                                     onClick={() => setSelectedImageIndex(index)}
-                                    className={`flex-shrink-0 border ${selectedImageIndex === index ? 'border-blue-600' : 'border-gray-300'} rounded-md overflow-hidden focus:outline-none`}
+                                    className={`flex-shrink-0 border ${selectedImageIndex === index ? 'border-blue-600' : 'border-gray-300 dark:border-gray-600'} rounded-md overflow-hidden focus:outline-none`}
                                 >
                                     <img
                                         src={img}
@@ -87,6 +102,61 @@ const ProductInfo: React.FC = () => {
                                         {tag}
                                     </span>
                                 ))}
+                            </div>
+                            {/* Dummy Options for Color, Size, and Quantity */}
+                            <div className="mt-6 space-y-4">
+                                {/* Color Options */}
+                                <div>
+                                    <h2 className="text-lg font-semibold mb-2">Color</h2>
+                                    <div className="flex gap-2">
+                                        {colors.map((color) => (
+                                            <button
+                                                key={color}
+                                                onClick={() => setSelectedColor(color)}
+                                                className={`w-8 h-8 rounded-full border-2 ${selectedColor === color ? 'border-blue-600' : 'border-gray-300 dark:border-gray-600'}`}
+                                                style={{ backgroundColor: color }}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                                {/* Size Options */}
+                                <div>
+                                    <h2 className="text-lg font-semibold mb-2">Size</h2>
+                                    <div className="flex gap-2">
+                                        {sizes.map((size) => (
+                                            <button
+                                                key={size}
+                                                onClick={() => setSelectedSize(size)}
+                                                className={`px-3 py-1 border rounded-md ${selectedSize === size
+                                                    ? 'bg-blue-600 text-white'
+                                                    : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100'}`}
+                                            >
+                                                {size}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                {/* Quantity Selector */}
+                                <div>
+                                    <h2 className="text-lg font-semibold mb-2">Quantity</h2>
+                                    <div className="flex items-center">
+                                        <button
+                                            onClick={decreaseQuantity}
+                                            className="px-3 py-1 border rounded-l-md bg-white dark:bg-gray-800 dark:text-gray-200"
+                                        >
+                                            -
+                                        </button>
+                                        <span className="px-4 py-1 border-t border-b bg-white dark:bg-gray-800 dark:text-gray-200">
+                                            {quantity}
+                                        </span>
+                                        <button
+                                            onClick={increaseQuantity}
+                                            className="px-3 py-1 border rounded-r-md bg-white dark:bg-gray-800 dark:text-gray-200"
+                                        >
+                                            +
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         {/* Price and Add to Cart aligned in a row */}
