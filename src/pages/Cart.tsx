@@ -6,12 +6,8 @@ import DummyProduct from '@assets/DummyProduct.png';
 import Layout from "@components/Layout.tsx";
 import MyContext from '@context/myContext.ts';
 import Modal from "@components/Modal.tsx";
+import { CartItem } from "../types/type"
 
-
-interface CartItem {
-    product: typeof products[0];
-    quantity: number;
-}
 
 const Cart: React.FC = () => {
     const { mode } = useContext(MyContext);

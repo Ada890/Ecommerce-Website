@@ -1,4 +1,5 @@
 import {ReactNode} from "react";
+import {products} from "../constants.ts";
 
 export interface StateValue {
     mode: string;
@@ -16,4 +17,9 @@ export interface Product {
     tags: string[];
     price: number;
     imageUrl?: string[];
+}
+
+export interface CartItem {
+    product: typeof products[0];
+    quantity: number;
 }
