@@ -1,5 +1,6 @@
 import {ReactNode} from "react";
 import {products} from "../constants.ts";
+import { IconType } from 'react-icons';
 
 export interface StateValue {
     mode: string;
@@ -22,4 +23,15 @@ export interface Product {
 export interface CartItem {
     product: typeof products[0];
     quantity: number;
+}
+
+export interface TestimonialItem {
+    icon: IconType;
+    title: string;
+    description: string;
+}
+
+export interface QuickLink {
+    label: string;
+    to: string;
 }

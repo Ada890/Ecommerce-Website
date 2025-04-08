@@ -2,8 +2,12 @@ import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
 import logo from '@assets/logo.png';
-import { STORE_NAME, SUPPORT } from '../constants';
 import MyContext from '@context/myContext.ts';
+import {
+    STORE_NAME,
+    SUPPORT,
+    quickLinks,
+} from '../constants';
 
 const Footer: React.FC = () => {
     const { mode } = useContext(MyContext);
@@ -20,10 +24,7 @@ const Footer: React.FC = () => {
                             <img src={logo} alt="Logo" className="h-8 w-auto"/>
                             <h2 className="text-xl font-bold">{STORE_NAME}</h2>
                         </div>
-                        <p className="text-sm">
-                            We have 20+ years of experience, premium quality, and customer trust at the core of our
-                            mission.
-                        </p>
+                        <p className="text-sm"> {SUPPORT.coreValues} </p>
                     </div>
 
                     {/* Right Columns */}
@@ -60,12 +61,11 @@ const Footer: React.FC = () => {
                         <div>
                             <h3 className="text-lg font-semibold mb-3">Quick Links</h3>
                             <ul className="space-y-2 text-sm">
-                                <li><Link to="/" className="hover:text-blue-600">Home</Link></li>
-                                <li><Link to="/careers" className="hover:text-blue-600">Careers</Link></li>
-                                <li><Link to="/faq" className="hover:text-blue-600">FAQ</Link></li>
-                                <li><Link to="/price-plan" className="hover:text-blue-600">Price Plan</Link></li>
-                                <li><Link to="/features" className="hover:text-blue-600">Features</Link></li>
-                                <li><Link to="/products" className="hover:text-blue-600">Products</Link></li>
+                                {quickLinks.map(({ label, to }) => (
+                                    <li key={to}>
+                                        <Link to={to} className="hover:text-blue-600"> {label} </Link>
+                                    </li>
+                                ))}
                             </ul>
                         </div>
 
