@@ -8,12 +8,12 @@ import {
 } from "react-router-dom";
 import Orders from "./components/Orders.tsx";
 import Cart from "@pages/Cart.tsx";
-import DashBoard from "./components/DashBoard.tsx";
 import NoPage from "./pages/NoPage.tsx";
 import MyState from "./context/MyState.tsx";
 import AllProducts from "./components/AllProducts.tsx";
 import Login from "./pages/Login.tsx";
 import Signup from "./pages/Signup.tsx";
+import Dashboard from "@pages/admin/Dashboard";
 import ProductInfo from "@pages/ProductInfo.tsx";
 // import Layout from "./components/Layout.tsx";
 
@@ -30,7 +30,7 @@ const App: React.FC = () => {
                     <Route path="/productInfo/:id" element={<ProductInfo />} />
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/cart" element={<Cart />} />
-                    <Route path="/dashboard" element={<DashBoard />} />
+                    <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/*" element={<NoPage />} />
                 </Routes>
             </Router>

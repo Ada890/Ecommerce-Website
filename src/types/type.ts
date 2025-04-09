@@ -35,3 +35,18 @@ export interface QuickLink {
     label: string;
     to: string;
 }
+
+export interface User {
+    id: number;
+    name: string;
+    address: string;
+    pincode: string;
+    phone: string;
+}
+
+export interface Order {
+    id: number;
+    user: string;
+    total: number;
+    date: string;
+}

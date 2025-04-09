@@ -84,3 +84,49 @@ export const quickLinks: QuickLink[] = [
     { label: 'Features',    to: '/features' },
     { label: 'Products',    to: '/products' },
 ];
+
+
+export const users = [
+    {
+        id: 1,
+        name: 'John Doe',
+        address: '123 Main St, City A',
+        pincode: '123456',
+        phone: '+911234567890',
+    },
+    {
+        id: 2,
+        name: 'Jane Smith',
+        address: '456 Park Ave, City B',
+        pincode: '654321',
+        phone: '+919876543210',
+    },
+    {
+        id: 3,
+        name: 'Alice Johnson',
+        address: '789 Broadway, City C',
+        pincode: '112233',
+        phone: '+911112223334',
+    },
+];
+
+export const orders = [
+    {
+        id: 101,
+        user: 'John Doe',
+        total: 8999,
+        date: '2023-04-01',
+    },
+    {
+        id: 102,
+        user: 'Jane Smith',
+        total: 12999,
+        date: '2023-04-03',
+    },
+    {
+        id: 103,
+        user: 'Alice Johnson',
+        total: 6999,
+        date: '2023-04-05',
+    },
+];
