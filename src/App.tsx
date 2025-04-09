@@ -15,6 +15,8 @@ import Login from "./pages/Login.tsx";
 import Signup from "./pages/Signup.tsx";
 import Dashboard from "@pages/admin/Dashboard";
 import ProductInfo from "@pages/ProductInfo.tsx";
+import AddProduct from "@pages/admin/AddProduct";
+import UpdateProduct from "@pages/admin/UpdateProduct";
 // import Layout from "./components/Layout.tsx";
 
 
@@ -31,6 +33,8 @@ const App: React.FC = () => {
                     <Route path="/orders" element={<Orders />} />
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/add-product" element={<AddProduct />} />
+                    <Route path="/update-product/:id" element={<UpdateProduct />} />
                     <Route path="/*" element={<NoPage />} />
                 </Routes>
             </Router>
