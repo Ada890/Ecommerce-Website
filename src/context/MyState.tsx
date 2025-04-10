@@ -4,6 +4,7 @@ import { MyStateProps } from "../types/type.ts";
 
 const MyState: React.FC<MyStateProps> = ({ children }) => {
     const [mode, setMode] = useState<string>('light');
+    const [loading, setLoading] = useState<boolean>(false);
 
     const toggleMode = () => {
         setMode((prevMode) => {
@@ -14,7 +15,7 @@ const MyState: React.FC<MyStateProps> = ({ children }) => {
     };
 
     return (
-        <MyContext.Provider value={{ mode, toggleMode }}>
+        <MyContext.Provider value={{ mode, toggleMode, loading, setLoading }}>
             {children}
         </MyContext.Provider>
     );

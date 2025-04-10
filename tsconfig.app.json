@@ -29,7 +29,7 @@
       "@components/*": ["src/components/*"],
       "@assets/*": ["src/assets/*"],
       "@context/*": ["src/context/*"],
-      "@firebase/*": ["src/firebase/*"],
+//      "@firebase/*": ["src/firebase/*"],
       "@pages/*": ["src/pages/*"],
       "@redux/*": ["src/redux/*"],
       "@types/*": ["src/types/*"]

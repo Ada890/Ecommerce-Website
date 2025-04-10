@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
-
-interface ModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    mode: string;
-}
+import {ModalProps} from "../types/type";
 
 const Modal: React.FC<ModalProps> = ({ isOpen, onClose, mode }) => {
     if (!isOpen) return null;

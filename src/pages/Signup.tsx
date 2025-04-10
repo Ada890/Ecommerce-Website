@@ -1,43 +1,92 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
-import logo from '@assets/logo.png'; // Adjust the path as needed
-import bgImage from '@assets/bg_login.jpg'; // Background image
+import toast from 'react-hot-toast';
+import logo from '@assets/logo.png';
+import bgImage from '@assets/bg_2.jpg';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { collection, addDoc } from "firebase/firestore";
+import {auth, fireDB} from "../firebase/FirebaseConfig.tsx";
 
 const Signup: React.FC = () => {
-    const [name, setName] = useState('');
-    const [phone, setPhone] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
-    // One toggle for both password fields
-    const [showPassword, setShowPassword] = useState(false);
+    const [name, setName] = useState<string>('');
+    const [phone, setPhone] = useState<string>('');
+    const [email, setEmail] = useState<string>('');
+    const [password, setPassword] = useState<string>('');
+    const [confirmPassword, setConfirmPassword] = useState<string>('');
+    const [showPassword, setShowPassword] = useState<boolean>(false);
+    const navigate = useNavigate();
 
     const togglePasswordVisibility = () => {
-        setShowPassword((prev) => !prev);
+        setShowPassword(prev => !prev);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // // TODO: Implement signup logic here
-        // console.log('Signing up with:', { name, phone, email, password, confirmPassword });
+
+        if (password !== confirmPassword) {
+            toast.error('Passwords do not match.');
+            return;
+        }
+
+        const phoneRegex = /^[6-9]\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            toast.error('Please enter a valid phone number');
+            return;
+        }
+
+        if (password.length < 6) {
+            toast.error('Password must be at least 6 characters');
+            return;
+        }
+
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            console.log('User created:', userCredential.user);
+            toast.success("Account created successfully");
+
+            const user =  {
+                name: name,
+                uid: userCredential.user.uid,
+                email: userCredential.user.email,
+                phone: phone,
+
+            }
+
+            const userRef = collection(fireDB, "users");
+            await addDoc(userRef, user);
+            
+            setName('');
+            setPhone('');
+            setEmail('');
+            setPassword('');
+            setConfirmPassword('');
+            navigate('/login');
+        } catch (error: any) {
+            if (error.code === 'auth/email-already-in-use') {
+                toast.error('Email is already in use.');
+            } else {
+                toast.error('Failed to create account');
+            }
+        }
     };
 
     return (
         <div
-            className="min-h-screen flex items-center justify-center p-4"
+            className="min-h-screen flex items-center justify-center px-4"
             style={{
                 backgroundImage: `url(${bgImage})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center'
             }}
         >
-            <div className="w-full max-w-md bg-blue-950/70 p-6 rounded shadow-md backdrop-blur-md">
-                {/* Logo */}
+            <div className="w-full max-w-sm bg-blue-950/70 p-6 rounded shadow-md backdrop-blur-md mx-auto">
                 <div className="flex justify-center mb-4">
                     <img src={logo} alt="Logo" className="h-12 w-auto" />
                 </div>
+
                 <h2 className="text-2xl font-bold text-center text-white mb-6">Sign Up</h2>
+
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Name */}
                     <div>
@@ -52,7 +101,8 @@ const Signup: React.FC = () => {
                             required
                         />
                     </div>
-                    {/* Phone Number */}
+
+                    {/* Phone */}
                     <div>
                         <label htmlFor="phone" className="block text-gray-300 mb-2">Phone Number</label>
                         <input
@@ -65,6 +115,7 @@ const Signup: React.FC = () => {
                             required
                         />
                     </div>
+
                     {/* Email */}
                     <div>
                         <label htmlFor="email" className="block text-gray-300 mb-2">Email</label>
@@ -78,33 +129,35 @@ const Signup: React.FC = () => {
                             required
                         />
                     </div>
+
                     {/* Password */}
-                    <div className="relative">
+                    <div className="relative mb-4">
                         <label htmlFor="password" className="block text-gray-300 mb-2">Password</label>
-                        <input
-                            type={showPassword ? 'text' : 'password'}
-                            id="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black pr-12"
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={togglePasswordVisibility}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 focus:outline-none"
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        >
-                            {showPassword ? (
-                                <FiEyeOff className="h-6 w-6 text-gray-600" />
-                            ) : (
-                                <FiEye className="h-6 w-6 text-gray-600" />
-                            )}
-                        </button>
+                        <div className="flex items-center relative">
+                            <input
+                                type={showPassword ? 'text' : 'password'}
+                                id="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Enter your password"
+                                className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black pr-12"
+                                required
+                            />
+                            <span
+                                className="absolute right-3 cursor-pointer flex items-center justify-center h-full"
+                                onClick={togglePasswordVisibility}
+                            >
+                                {showPassword ? (
+                                    <FiEyeOff className="text-gray-600" size={22} />
+                                ) : (
+                                    <FiEye className="text-gray-600" size={22} />
+                                )}
+                            </span>
+                        </div>
                     </div>
-                    {/* Confirm Password */}
-                    <div className="relative">
+
+                    {/* Confirm Password (no icon but visibility toggled too) */}
+                    <div className="mb-4">
                         <label htmlFor="confirmPassword" className="block text-gray-300 mb-2">Confirm Password</label>
                         <input
                             type={showPassword ? 'text' : 'password'}
@@ -112,22 +165,11 @@ const Signup: React.FC = () => {
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             placeholder="Confirm your password"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black pr-12"
+                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
                             required
                         />
-                        <button
-                            type="button"
-                            onClick={togglePasswordVisibility}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 focus:outline-none"
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        >
-                            {showPassword ? (
-                                <FiEyeOff className="h-6 w-6 text-gray-600" />
-                            ) : (
-                                <FiEye className="h-6 w-6 text-gray-600" />
-                            )}
-                        </button>
                     </div>
+
                     <button
                         type="submit"
                         className="w-full bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 transition-colors"
@@ -135,6 +177,7 @@ const Signup: React.FC = () => {
                         Sign Up
                     </button>
                 </form>
+
                 <p className="text-center text-gray-300 mt-4">
                     Already have an account?{' '}
                     <Link to="/login" className="text-blue-300 hover:underline">

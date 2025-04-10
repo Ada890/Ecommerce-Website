@@ -1,6 +1,5 @@
 import React from 'react';
 import Home from "./pages/Home.tsx";
-
 import {
     BrowserRouter as Router,
     Route,
@@ -17,15 +16,15 @@ import Dashboard from "@pages/admin/Dashboard";
 import ProductInfo from "@pages/ProductInfo.tsx";
 import AddProduct from "@pages/admin/AddProduct";
 import UpdateProduct from "@pages/admin/UpdateProduct";
-// import Layout from "./components/Layout.tsx";
-
+import { Toaster } from 'react-hot-toast';
 
 const App: React.FC = () => {
     return (
         <MyState>
             <Router>
+                <Toaster position="top-center" reverseOrder={false} />
                 <Routes>
-                    <Route path="/" element={<Home  />} />
+                    <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
                     <Route path="/allproducts" element={<AllProducts />} />

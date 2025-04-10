@@ -1,10 +1,12 @@
-import {ReactNode} from "react";
+import React, {ReactNode} from "react";
 import {products} from "../constants.ts";
 import { IconType } from 'react-icons';
 
 export interface StateValue {
     mode: string;
-    toggleMode: () => void;
+    toggleMode: () => void
+    loading: boolean;
+    setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface MyStateProps {
@@ -23,6 +25,12 @@ export interface Product {
 export interface CartItem {
     product: typeof products[0];
     quantity: number;
+}
+
+export interface ModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    mode: string;
 }
 
 export interface TestimonialItem {
