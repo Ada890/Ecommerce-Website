@@ -18,6 +18,8 @@ import AddProduct from "@pages/admin/AddProduct";
 import UpdateProduct from "@pages/admin/UpdateProduct";
 import { Toaster } from 'react-hot-toast';
 
+
+
 const App: React.FC = () => {
     return (
         <MyState>
@@ -40,5 +42,8 @@ const App: React.FC = () => {
         </MyState>
     );
 };
+
+
+
 
 export default App;

@@ -19,18 +19,32 @@ const Login: React.FC = () => {
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+        toast.promise(
+            signInWithEmailAndPassword(auth, email, password),
+            {
+                loading: 'Logging in...',
+                success: 'Logged in successfully',
+                error: (err: any) => err.message || 'Login failed'
+            }
+        ).then((userCredential) => {
             console.log('Logged in:', userCredential.user);
-            toast.success('Logged in successfully');
+
+            const userData = {
+                uid: userCredential.user.uid,
+                email: userCredential.user.email,
+                name: userCredential.user.displayName,
+            };
+            localStorage.setItem('user', JSON.stringify(userData));
+
             setEmail('');
             setPassword('');
             navigate('/');
-        } catch (error: any) {
+        }).catch((error: any) => {
             console.log('Login Error:', error);
-            toast.error(error.message || 'Login failed');
-        }
+        });
     };
+
 
     return (
         <div

@@ -4,8 +4,8 @@ import { FiEye, FiEyeOff } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
 import bgImage from '@assets/bg_2.jpg';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { collection, addDoc } from "firebase/firestore";
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import {auth, fireDB} from "../firebase/FirebaseConfig.tsx";
 
 const Signup: React.FC = () => {
@@ -40,35 +40,46 @@ const Signup: React.FC = () => {
             return;
         }
 
-        try {
+        const createAccount = async () => {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            console.log('User created:', userCredential.user);
-            toast.success("Account created successfully");
 
-            const user =  {
+            await updateProfile(userCredential.user, {
+                displayName: name,
+            });
+
+            const user = {
                 name: name,
                 uid: userCredential.user.uid,
                 email: userCredential.user.email,
                 phone: phone,
-
-            }
+                time: serverTimestamp(),
+            };
 
             const userRef = collection(fireDB, "users");
             await addDoc(userRef, user);
-            
+        };
+
+        toast.promise(
+            createAccount(),
+            {
+                loading: 'Creating account...',
+                success: 'Account created successfully',
+                error: 'Failed to create account'
+            }
+        ).then(() => {
             setName('');
             setPhone('');
             setEmail('');
             setPassword('');
             setConfirmPassword('');
             navigate('/login');
-        } catch (error: any) {
+        }).catch((error: any) => {
             if (error.code === 'auth/email-already-in-use') {
                 toast.error('Email is already in use.');
             } else {
                 toast.error('Failed to create account');
             }
-        }
+        });
     };
 
     return (
