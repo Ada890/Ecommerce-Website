@@ -58,3 +58,7 @@ export interface Order {
     total: number;
     date: string;
 }
+
+export interface ProtectedRouteProps {
+    allowedRoles: string[];
+}

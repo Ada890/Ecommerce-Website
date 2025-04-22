@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
 import bgImage from '@assets/bg_2.jpg';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import {auth, fireDB} from "../firebase/FirebaseConfig.tsx";
 
 const Signup: React.FC = () => {
@@ -52,11 +52,11 @@ const Signup: React.FC = () => {
                 uid: userCredential.user.uid,
                 email: userCredential.user.email,
                 phone: phone,
+                role: 'user',
                 time: serverTimestamp(),
             };
 
-            const userRef = collection(fireDB, "users");
-            await addDoc(userRef, user);
+            await setDoc(doc(fireDB, "users", userCredential.user.uid), user);
         };
 
         toast.promise(

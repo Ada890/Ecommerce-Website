@@ -1,17 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
 import bgImage from '@assets/bg_2.jpg';
-import { auth } from '../firebase/FirebaseConfig.tsx';
+import {auth, fireDB} from '../firebase/FirebaseConfig.tsx';
+import { doc, getDoc } from 'firebase/firestore';
 
 const Login: React.FC = () => {
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const user = localStorage.getItem('user');
+        if (user) {
+            navigate('/');
+        }
+    }, []);
 
     const togglePasswordVisibility = () => {
         setShowPassword(prev => !prev);
@@ -27,15 +35,21 @@ const Login: React.FC = () => {
                 success: 'Logged in successfully',
                 error: (err: any) => err.message || 'Login failed'
             }
-        ).then((userCredential) => {
-            console.log('Logged in:', userCredential.user);
+        ).then(async (userCredential) => {
+            // console.log('Logged in:', userCredential.user);
+
+            const userDocRef = doc(fireDB, "users", userCredential.user.uid);
+            const userSnap = await getDoc(userDocRef);
+            const role = userSnap.exists() && userSnap.data().role ? userSnap.data().role : 'user';
 
             const userData = {
                 uid: userCredential.user.uid,
                 email: userCredential.user.email,
                 name: userCredential.user.displayName,
+                role,
             };
             localStorage.setItem('user', JSON.stringify(userData));
+            console.log(userData);
 
             setEmail('');
             setPassword('');
