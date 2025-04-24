@@ -1,5 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { getAuth, signOut } from 'firebase/auth';
 import {
     FaShoppingCart,
     FaUserCircle,
@@ -18,11 +20,20 @@ import logo from '@assets/logo.png';
 import MyContext from '@context/myContext.ts';
 
 const Navbar: React.FC = () => {
+    const navigate = useNavigate();
+    const raw = localStorage.getItem('user');
+    const user = raw ? JSON.parse(raw) as { role?: string } : null;
     const { mode, toggleMode } = useContext(MyContext);
     const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
     const toggleSidebar = () => {
         setIsSidebarOpen((prev) => !prev);
+    };
+
+    const handleLogout = async () => {
+        await signOut(getAuth());
+        localStorage.removeItem('user');
+        navigate('/login');
     };
 
     // Navbar background color changes based on mode
@@ -63,10 +74,23 @@ const Navbar: React.FC = () => {
 
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center space-x-4">
-                    <Link to="/allproducts" className="text-white hover:text-blue-300">All Products</Link>
-                    <Link to="/orders" className="text-white hover:text-blue-300">Orders</Link>
-                    <Link to="/admin" className="text-white hover:text-blue-300">Admin</Link>
-                    <Link to="/logout" className="text-white hover:text-blue-300">Logout</Link>
+                    <Link to="/allproducts" className="flex items-center text-white hover:text-blue-300">
+                        <FaBoxOpen className="mr-1"/> All Products
+                    </Link>
+                    <Link to="/orders" className="flex items-center text-white hover:text-blue-300">
+                        <FaClipboardList className="mr-1"/> Orders
+                    </Link>
+                    {user?.role === 'admin' && (
+                        <Link to="/dashboard" className="flex items-center text-white hover:text-blue-300">
+                            <FaUserShield className="mr-1"/> Admin
+                        </Link>
+                    )}
+                    {user && (
+                        <button onClick={handleLogout} className="flex items-center text-white hover:text-blue-300">
+                            <FaSignOutAlt className="mr-1" /> Logout
+                        </button>
+                    )}
+
                     <FaUserCircle className="text-2xl text-white" />
                     <button
                         onClick={toggleMode}
@@ -119,14 +143,21 @@ const Navbar: React.FC = () => {
                             <FaClipboardList className="text-lg" />
                             <span>Orders</span>
                         </Link>
-                        <Link to="/admin" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                            <FaUserShield className="text-lg" />
-                            <span>Admin</span>
-                        </Link>
-                        <Link to="/logout" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                            <FaSignOutAlt className="text-lg" />
-                            <span>Logout</span>
-                        </Link>
+                        {user?.role === 'admin' && (
+                            <Link to="/dashboard" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
+                                <FaUserShield className="text-lg" />
+                                <span>Admin</span>
+                            </Link>
+                        )}
+                        {user && (
+                            <button
+                                onClick={handleLogout}
+                                className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded text-left w-full"
+                            >
+                                <FaSignOutAlt className="text-lg" />
+                                <span>Logout</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

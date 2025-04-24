@@ -23,7 +23,7 @@ const Home: React.FC = () => {
             description: "A sample product for testing purposes.",
             tags: ["sample", "test"],
             price: 100,
-            imageUrl: ["http://example.com/sample.jpg"]
+            imageUrl: ["https://example.com/sample.jpg"]
         };
 
         const sampleCartItem: CartItem = {
