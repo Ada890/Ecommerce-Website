@@ -5,13 +5,13 @@ import {
     Route,
     Routes,
 } from "react-router-dom";
-import Orders from "./components/Orders.tsx";
+import Orders from "@components/Orders.tsx";
 import Cart from "@pages/Cart.tsx";
-import NoPage from "./pages/NoPage.tsx";
-import MyState from "./context/MyState.tsx";
-import AllProducts from "./components/AllProducts.tsx";
-import Login from "./pages/Login.tsx";
-import Signup from "./pages/Signup.tsx";
+import NoPage from "@pages/NoPage.tsx";
+import MyState from "@context/MyState.tsx";
+import AllProducts from "@components/AllProducts.tsx";
+import Login from "@pages/Login.tsx";
+import Signup from "@pages/Signup.tsx";
 import Dashboard from "@pages/admin/Dashboard";
 import ProductInfo from "@pages/ProductInfo.tsx";
 import AddProduct from "@pages/admin/AddProduct";

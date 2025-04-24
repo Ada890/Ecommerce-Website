@@ -1,6 +1,12 @@
 import React, { useContext } from 'react';
+import { Link } from 'react-router-dom';
 import Layout from '@components/Layout';
-import { FaBoxOpen, FaUserAlt, FaRegMoneyBillAlt } from 'react-icons/fa';
+import {
+    FaBoxOpen,
+    FaUserAlt,
+    FaRegMoneyBillAlt,
+    FaPlusCircle
+} from 'react-icons/fa';
 import { products, users, orders } from '../../constants';
 import DashboardTab from '@components/DashboardTab';
 import MyContext from '@context/myContext';
@@ -9,18 +15,28 @@ const Dashboard: React.FC = () => {
     const { mode } = useContext(MyContext);
 
     const totalProducts = products.length;
-    const totalUsers = users.length;
-    const totalSales = orders.reduce((acc, order) => acc + order.total, 0);
+    const totalUsers    = users.length;
+    const totalSales    = orders.reduce((acc, order) => acc + order.total, 0);
 
     const summaryCardClass =
-        mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
+        mode === 'dark'
+            ? 'bg-gray-800 text-white'
+            : 'bg-white text-gray-900';
+
 
     return (
         <Layout>
             <div className="max-w-7xl mx-auto px-4 py-6">
-                {/* Top Summary Cards - Responsive */}
+
+                {/* Page Title */}
+                <h2 className={`text-2xl font-bold mb-6 ${
+                        mode === 'dark' ? 'text-white' : 'text-gray-900'
+                    }`}>
+                    Dashboard
+                </h2>
+
+                {/* Top Summary Cards */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-                    {/* Total Products */}
                     <div
                         className={`w-full sm:w-auto p-6 rounded-lg shadow-inner ${summaryCardClass} flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left`}
                     >
@@ -31,7 +47,6 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Total Users */}
                     <div
                         className={`w-full sm:w-auto p-6 rounded-lg shadow-inner ${summaryCardClass} flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left`}
                     >
@@ -42,7 +57,6 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Total Sales */}
                     <div
                         className={`w-full sm:w-auto p-6 rounded-lg shadow-inner ${summaryCardClass} flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left`}
                     >
@@ -56,7 +70,23 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Dashboard Tabs */}
+                    {/* Add Product Button (below summary, above tabs) */}
+                <div className="flex justify-end mb-6">
+                    <Link
+                        to="/add-product"
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-md transition text-white ${
+                            mode === 'dark'
+                                ? 'bg-blue-950 hover:bg-blue-900'
+                                : 'bg-blue-800 hover:bg-blue-700'
+                        }`}
+                    >
+                        <FaPlusCircle/>
+                        <span>Add Product</span>
+                    </Link>
+                </div>
+
+
+                    {/* Dashboard Tabs */}
                 <DashboardTab/>
             </div>
         </Layout>

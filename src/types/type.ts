@@ -1,12 +1,12 @@
-import React, {ReactNode} from "react";
+import {ReactNode} from "react";
 import {products} from "../constants.ts";
 import { IconType } from 'react-icons';
+import { FieldValue } from 'firebase/firestore';
+
 
 export interface StateValue {
     mode: string;
     toggleMode: () => void
-    loading: boolean;
-    setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface MyStateProps {
@@ -14,12 +14,14 @@ export interface MyStateProps {
 }
 
 export interface Product {
-    id: number;
+    id?: number;
     title: string;
     description: string;
     tags: string[];
     price: number;
-    imageUrl?: string[];
+    imageUrl: string[];
+    time: FieldValue;
+    date: string;
 }
 
 export interface CartItem {
