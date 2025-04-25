@@ -85,11 +85,16 @@ const Navbar: React.FC = () => {
                             <FaUserShield className="mr-1"/> Admin
                         </Link>
                     )}
-                    {user && (
+                    {user ? (
                         <button onClick={handleLogout} className="flex items-center text-white hover:text-blue-300">
                             <FaSignOutAlt className="mr-1" /> Logout
                         </button>
+                    ) : (
+                        <Link to="/login" className="flex items-center text-white hover:text-blue-300">
+                            <FaUserCircle className="mr-1" /> Login
+                        </Link>
                     )}
+
 
                     <FaUserCircle className="text-2xl text-white" />
                     <button
@@ -149,7 +154,7 @@ const Navbar: React.FC = () => {
                                 <span>Admin</span>
                             </Link>
                         )}
-                        {user && (
+                        {user ? (
                             <button
                                 onClick={handleLogout}
                                 className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded text-left w-full"
@@ -157,7 +162,17 @@ const Navbar: React.FC = () => {
                                 <FaSignOutAlt className="text-lg" />
                                 <span>Logout</span>
                             </button>
+                        ) : (
+                            <Link
+                                to="/login"
+                                className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded"
+                                onClick={toggleSidebar}
+                            >
+                                <FaUserCircle className="text-lg" />
+                                <span>Login</span>
+                            </Link>
                         )}
+
                     </div>
                 </div>
             </div>

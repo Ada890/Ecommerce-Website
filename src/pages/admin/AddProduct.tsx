@@ -1,4 +1,3 @@
-// pages/AddProduct.tsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaPlusCircle, FaTag, FaImage, FaTimes } from 'react-icons/fa';

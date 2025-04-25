@@ -1,25 +1,52 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FaShoppingCart, FaHeart, FaRegHeart } from 'react-icons/fa';
-import { Product } from '../types/type';
-import { products } from '../constants';
+import { doc, getDoc } from 'firebase/firestore';
+import { fireDB } from '@/firebase/FirebaseConfig'
+import { Product } from '@/types/type';
 import DummyProduct from '@assets/DummyProduct.png';
-import Layout from "@components/Layout.tsx";
-import MyContext from "@context/myContext.ts";
+import Layout from '@components/Layout.tsx';
+import MyContext from '@context/myContext.ts';
 
 const ProductInfo: React.FC = () => {
     const { mode } = useContext(MyContext);
     const { id } = useParams<{ id: string }>();
-    const product: Product | undefined = products.find((p) => p.id === Number(id));
-    const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
+    const [product, setProduct] = useState<Product | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
     const [isWishlisted, setIsWishlisted] = useState(false);
 
-    // Dummy states for color, size, and quantity options
     const colors = ['red', 'blue', 'green', 'yellow', 'black'];
     const sizes = ['S', 'M', 'L', 'XL', '2XL'];
-    const [selectedColor, setSelectedColor] = useState<string>(colors[0]);
-    const [selectedSize, setSelectedSize] = useState<string>(sizes[1]);
-    const [quantity, setQuantity] = useState<number>(1);
+    const [selectedColor, setSelectedColor] = useState(colors[0]);
+    const [selectedSize, setSelectedSize] = useState(sizes[1]);
+    const [quantity, setQuantity] = useState(1);
+
+    useEffect(() => {
+        const fetchProduct = async () => {
+            if (!id) return;
+            try {
+                const docRef = doc(fireDB, 'products', id); // `id` is a string
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    setProduct(docSnap.data() as Product);
+                } else {
+                    setProduct(null);
+                }
+            } catch (error) {
+                console.error('Error fetching product:', error);
+                setProduct(null);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchProduct();
+    }, [id]);
+
+    if (loading) return <div className="text-center p-4">Loading...</div>;
 
     if (!product) {
         return (
@@ -30,22 +57,11 @@ const ProductInfo: React.FC = () => {
         );
     }
 
-    const images: string[] =
-        product.imageUrl && product.imageUrl.length > 0
-            ? product.imageUrl
-            : [DummyProduct, DummyProduct, DummyProduct, DummyProduct];
+    const images = product.imageUrl?.length ? product.imageUrl : [DummyProduct, DummyProduct];
 
-    const toggleWishlist = () => {
-        setIsWishlisted(!isWishlisted);
-    };
-
-    const decreaseQuantity = () => {
-        if (quantity > 1) setQuantity(quantity - 1);
-    };
-
-    const increaseQuantity = () => {
-        setQuantity(quantity + 1);
-    };
+    const toggleWishlist = () => setIsWishlisted(!isWishlisted);
+    const decreaseQuantity = () => quantity > 1 && setQuantity(quantity - 1);
+    const increaseQuantity = () => setQuantity(quantity + 1);
 
     return (
         <Layout>

@@ -14,7 +14,7 @@ export interface MyStateProps {
 }
 
 export interface Product {
-    id?: number;
+    id?: string;
     title: string;
     description: string;
     tags: string[];
@@ -63,4 +63,8 @@ export interface Order {
 
 export interface ProtectedRouteProps {
     allowedRoles: string[];
+}
+
+export interface DashboardTabProps {
+    setTotalProducts: (count: number) => void;
 }

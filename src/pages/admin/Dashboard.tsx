@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, {useContext, useState} from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@components/Layout';
 import {
@@ -7,14 +7,14 @@ import {
     FaRegMoneyBillAlt,
     FaPlusCircle
 } from 'react-icons/fa';
-import { products, users, orders } from '../../constants';
+import { users, orders } from '../../constants';
 import DashboardTab from '@components/DashboardTab';
 import MyContext from '@context/myContext';
 
 const Dashboard: React.FC = () => {
     const { mode } = useContext(MyContext);
 
-    const totalProducts = products.length;
+    const [totalProducts, setTotalProducts] = useState<number>(0);
     const totalUsers    = users.length;
     const totalSales    = orders.reduce((acc, order) => acc + order.total, 0);
 
@@ -87,7 +87,7 @@ const Dashboard: React.FC = () => {
 
 
                     {/* Dashboard Tabs */}
-                <DashboardTab/>
+                <DashboardTab setTotalProducts={setTotalProducts} />
             </div>
         </Layout>
     );
