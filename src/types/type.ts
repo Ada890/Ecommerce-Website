@@ -47,11 +47,13 @@ export interface QuickLink {
 }
 
 export interface User {
-    id: number;
+    id: string;
     name: string;
+    email: string;
     address: string;
     pincode: string;
     phone: string;
+    role: string;
 }
 
 export interface Order {
@@ -67,4 +69,5 @@ export interface ProtectedRouteProps {
 
 export interface DashboardTabProps {
     setTotalProducts: (count: number) => void;
+    setTotalUsers: (count: number) => void;
 }

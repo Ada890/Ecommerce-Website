@@ -22,7 +22,9 @@ import MyContext from '@context/myContext.ts';
 const Navbar: React.FC = () => {
     const navigate = useNavigate();
     const raw = localStorage.getItem('user');
-    const user = raw ? JSON.parse(raw) as { role?: string } : null;
+    const user = raw
+        ? (JSON.parse(raw) as { role?: string; name?: string; email?: string })
+        : null;
     const { mode, toggleMode } = useContext(MyContext);
     const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
@@ -131,8 +133,8 @@ const Navbar: React.FC = () => {
                     </button>
                     <div className="flex flex-col items-center mt-8">
                         <FaUserCircle className="text-4xl mb-2" />
-                        <h2 className="text-xl font-semibold">TestUser</h2>
-                        <p className="text-sm text-gray-400">dummy@example.com</p>
+                        <h2 className="text-xl font-semibold">{user?.name ?? 'Guest'}</h2>
+                        <p className="text-sm text-gray-400">{user?.email ?? 'guest890@gmail.com'}</p>
                     </div>
                     <hr className="my-4 border-gray-700" />
                     <div className="flex flex-col space-y-3">

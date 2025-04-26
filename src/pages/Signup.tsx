@@ -3,7 +3,6 @@ import {Link, useNavigate} from 'react-router-dom';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
-import bgImage from '@assets/bg_2.jpg';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import {auth, fireDB} from "../firebase/FirebaseConfig.tsx";
@@ -84,12 +83,8 @@ const Signup: React.FC = () => {
 
     return (
         <div
-            className="min-h-screen flex items-center justify-center px-4"
-            style={{
-                backgroundImage: `url(${bgImage})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center'
-            }}
+            className="min-h-screen flex items-center justify-center py-12 px-4
+                        bg-[url('/src/assets/bg_2.jpg')] bg-cover bg-center"
         >
             <div className="w-full max-w-sm bg-blue-950/70 p-6 rounded shadow-md backdrop-blur-md mx-auto">
                 <div className="flex justify-center mb-4">
