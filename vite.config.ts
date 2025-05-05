@@ -18,6 +18,7 @@ export default defineConfig({
       '@/firebase': path.resolve(__dirname, 'src/firebase'),
       '@pages': path.resolve(__dirname, 'src/pages'),
       '@redux': path.resolve(__dirname, 'src/redux'),
+      '@services': path.resolve(__dirname, 'src/services'),
       '@/types': path.resolve(__dirname, 'src/types')
     }
   }

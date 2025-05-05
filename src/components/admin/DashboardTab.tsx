@@ -1,12 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import MyContext from '@context/myContext';
+import MyContext from '@context/myContext.ts';
 import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore';
-import { fireDB } from '@/firebase/FirebaseConfig';
-import { Product, User } from '@/types/type';
+import { fireDB } from '@/firebase/FirebaseConfig.tsx';
+import { Product, User } from '@/types/type.ts';
 import toast from 'react-hot-toast';
 import { FiEdit, FiTrash2 } from 'react-icons/fi';
-import { DashboardTabProps } from '@/types/type';
+import { DashboardTabProps } from '@/types/type.ts';
+import {getAllProducts} from "@services/productService";
 
 const tabOptions = ['Products', 'Users', 'Orders'];
 
@@ -21,9 +22,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
 
     useEffect(() => {
         const fetchAll = async () => {
-            const prodSnap = await getDocs(collection(fireDB, 'products'));
-            const prodList: Product[] = [];
-            prodSnap.forEach(s => prodList.push({ id: s.id, ...(s.data() as Omit<Product, 'id'>) }));
+            const prodList = await getAllProducts();
             setProducts(prodList);
             setTotalProducts(prodList.length);
 

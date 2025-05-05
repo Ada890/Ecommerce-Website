@@ -4,9 +4,11 @@ import { IconType } from 'react-icons';
 import { FieldValue } from 'firebase/firestore';
 
 
-export interface StateValue {
+export interface MyContextType {
     mode: string;
     toggleMode: () => void
+    products: Product[];
+    loadProducts: () => Promise<void>;
 }
 
 export interface MyStateProps {
@@ -19,8 +21,10 @@ export interface Product {
     description: string;
     tags: string[];
     price: number;
+    category: string;
+    subCategories?: string[];
     imageUrl: string[];
-    time: FieldValue;
+    time: FieldValue | string;
     date: string;
 }
 
@@ -70,4 +74,39 @@ export interface ProtectedRouteProps {
 export interface DashboardTabProps {
     setTotalProducts: (count: number) => void;
     setTotalUsers: (count: number) => void;
+}
+
+export interface Category {
+    name: string;
+    subCategories: string[];
+}
+
+export interface TagInputProps {
+    tags: string[];
+    onAdd: (tag: string) => void;
+    onRemove: (index: number) => void;
+    placeholder?: string;
+}
+
+export interface ImageListInputProps {
+    images: string[];
+    onAdd: (url: string) => void;
+    onRemove: (index: number) => void;
+    placeholder?: string;
+}
+
+export interface CategorySelectorProps {
+    categories: Category[];
+    selectedCategory: string;
+    selectedSubCategory: string | null;
+    onCategoryChange: (category: string) => void;
+    onSubCategoryChange: (subCategory: string) => void;
+}
+
+export interface ProductCardProps { product: Product; }
+
+
+export interface Section {
+    title: string;
+    tag: string;
 }

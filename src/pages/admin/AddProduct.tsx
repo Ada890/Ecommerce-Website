@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaPlusCircle, FaTag, FaImage, FaTimes } from 'react-icons/fa';
-import { Product } from '@/types/type.ts';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import {FaSave} from 'react-icons/fa';
+import { Product, Category } from '@/types/type.ts';
+import { addDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import toast from 'react-hot-toast';
-import { fireDB } from '@/firebase/FirebaseConfig.tsx';
+import { fireDB } from '@/firebase/FirebaseConfig';
 import logo from '@assets/logo.png';
+import {TagInput} from "@components/admin/TagInput";
+import {ImageListInput} from "@components/admin/ImageListInput";
+import {CategorySelector} from "@components/admin/CategorySelector";
 
 const AddProduct: React.FC = () => {
     const navigate = useNavigate();
-    const [tagInput, setTagInput] = useState('');
-    const [imageInput, setImageInput] = useState('');
+    const [categories, setCategories] = useState<Category[]>([]);
 
     const [product, setProduct] = useState<Product>({
         title: '',
@@ -18,7 +20,9 @@ const AddProduct: React.FC = () => {
         price: 0,
         tags: [],
         imageUrl: [],
-        time: serverTimestamp(),
+        category: '',
+        subCategories: [],
+        time: '',
         date: new Date().toLocaleString('en-US', {
             month: 'short',
             day: '2-digit',
@@ -26,30 +30,29 @@ const AddProduct: React.FC = () => {
         }),
     });
 
+    useEffect(() => {
+        const loadCategories = async () => {
+            const snap = await getDocs(collection(fireDB, 'categories'));
+            const cats: Category[] = snap.docs.map(doc => {
+                const data = doc.data();
+                return {
+                    name: data.name,
+                    subCategories: Array.isArray(data.subcategories) ? data.subcategories : [],
+                };
+            });
+            setCategories(cats);
+        };
+        loadCategories();
+    }, []);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setProduct(prev => ({ ...prev, [name]: name === 'price' ? Number(value) : value }));
+        setProduct(prev => ({
+            ...prev,
+            [name]: name === 'price' ? Number(value) : value,
+        }));
     };
 
-    const handleTagAdd = () => {
-        if (tagInput.trim() && !product.tags.includes(tagInput.trim())) {
-            setProduct(prev => ({ ...prev, tags: [...prev.tags, tagInput.trim()] }));
-            setTagInput('');
-        }
-    };
-    const handleTagRemove = (idx: number) => {
-        setProduct(prev => ({ ...prev, tags: prev.tags.filter((_, i) => i !== idx) }));
-    };
-
-    const handleImageAdd = () => {
-        if (imageInput.trim() && !product.imageUrl.includes(imageInput.trim())) {
-            setProduct(prev => ({ ...prev, imageUrl: [...prev.imageUrl, imageInput.trim()] }));
-            setImageInput('');
-        }
-    };
-    const handleImageRemove = (idx: number) => {
-        setProduct(prev => ({ ...prev, imageUrl: prev.imageUrl.filter((_, i) => i !== idx) }));
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -57,154 +60,103 @@ const AddProduct: React.FC = () => {
             !product.title ||
             !product.description ||
             product.price <= 0 ||
+            !product.category ||
             product.tags.length === 0 ||
             product.imageUrl.length === 0
         ) {
             return toast.error('All fields are required');
         }
 
-        const toastId = toast.loading('Adding product...');
+        const id = toast.loading('Adding product...');
         try {
-            await addDoc(collection(fireDB, 'products'), product);
-            toast.success('Product added successfully!', { id: toastId });
+            await addDoc(collection(fireDB, 'products'), {...product, time: serverTimestamp()});
+            toast.success('Product added!', { id });
             navigate('/dashboard');
-        } catch (err) {
-            console.error(err);
-            toast.error('Failed to add product.', { id: toastId });
+        } catch {
+            toast.error('Failed to add product', { id });
         }
     };
 
     return (
-        <div
-            className="min-h-screen flex items-center justify-center py-12 px-4
-                        bg-[url('/src/assets/bg_2.jpg')] bg-cover bg-center">
-            <div
-                className="w-full max-w-lg p-8 rounded-lg shadow-lg backdrop-blur-md bg-blue-950/85 text-white"
-            >
-                {/* logo at top */}
+        <div className="min-h-screen flex items-center justify-center bg-[url('/src/assets/bg_2.jpg')] bg-cover py-12 px-4">
+            <div className="w-full max-w-lg p-8 bg-blue-950/85 backdrop-blur-md text-white rounded-lg shadow-lg">
                 <div className="flex justify-center mb-6">
-                    <img src={logo} alt="Logo" className="h-12 w-auto" />
+                    <img src={logo} alt="Logo" className="h-12" />
                 </div>
-
                 <h1 className="text-3xl font-bold text-center mb-6">Add New Product</h1>
                 <form onSubmit={handleSubmit} className="space-y-6">
+
                     {/* Title */}
                     <div>
-                        <label htmlFor="title" className="block mb-2 font-medium text-white">Title</label>
+                        <label className="block mb-2 text-white">Title</label>
                         <input
-                            id="title"
                             name="title"
-                            type="text"
-                            value={product.title}
                             onChange={handleChange}
-                            className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-black"
+                            value={product.title}
+                            className="w-full px-4 py-2 rounded-md bg-white text-black"
                             required
                         />
                     </div>
 
                     {/* Description */}
                     <div>
-                        <label htmlFor="description" className="block mb-2 font-medium text-white">Description</label>
+                        <label className="block mb-2 text-white">Description</label>
                         <textarea
-                            id="description"
                             name="description"
-                            value={product.description}
                             onChange={handleChange}
-                            className="w-full px-4 py-2 border rounded-md h-24 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-black"
+                            value={product.description}
+                            className="w-full px-4 py-2 rounded-md bg-white text-black h-24"
                             required
                         />
                     </div>
+
+                    <CategorySelector
+                        categories={categories}
+                        selectedCategory={product.category}
+                        selectedSubCategory={product.subCategories?.[0] || ''}
+                        onCategoryChange={cat => setProduct(prev => ({ ...prev, category: cat }))}
+                        onSubCategoryChange={sub => setProduct(prev => ({ ...prev, subCategories: [sub] }))}
+                    />
 
                     {/* Price */}
                     <div>
-                        <label htmlFor="price" className="block mb-2 font-medium text-white">Price (₹)</label>
+                        <label className="block mb-2 text-white">
+                            {product.category === 'Fabrics' ? 'Price (₹/meter)' : 'Price (₹)'}
+                        </label>
                         <input
-                            id="price"
                             name="price"
                             type="number"
-                            value={product.price}
                             onChange={handleChange}
-                            className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-black"
+                            value={product.price}
+                            className="w-full px-4 py-2 rounded-md bg-white text-black"
                             required
                         />
                     </div>
 
-                    {/* Tags */}
-                    <div>
-                        <label className="block mb-2 font-medium text-white">Tags</label>
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                placeholder="Add tag"
-                                value={tagInput}
-                                onChange={e => setTagInput(e.target.value)}
-                                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-black"
-                            />
-                            <button
-                                type="button"
-                                onClick={handleTagAdd}
-                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-                            >
-                                <FaTag />
-                            </button>
-                        </div>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                            {product.tags.map((tag, i) => (
-                                <span
-                                    key={i}
-                                    className="flex items-center gap-1 px-2 py-1 text-sm bg-blue-200 text-blue-900 rounded-full"
-                                >
-                  {tag}
-                                    <FaTimes
-                                        className="cursor-pointer"
-                                        onClick={() => handleTagRemove(i)}
-                                    />
-                </span>
-                            ))}
-                        </div>
+                    <TagInput
+                        tags={product.tags}
+                        onAdd={t => setProduct(prev => ({ ...prev, tags: [...prev.tags, t] }))}
+                        onRemove={i => setProduct(prev => ({ ...prev, tags: prev.tags.filter((_, idx) => idx !== i) }))}
+                    />
+
+                    <ImageListInput
+                        images={product.imageUrl}
+                        onAdd={u => setProduct(prev => ({ ...prev, imageUrl: [...prev.imageUrl, u] }))}
+                        onRemove={i => setProduct(prev => ({ ...prev, imageUrl: prev.imageUrl.filter((_, idx) => idx !== i) }))}
+                    />
+
+                    {/* Save Button */}
+                    <div className="flex justify-center mt-4">
+                        <button
+                            type="submit"
+                            className="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-md flex items-center justify-center gap-2"
+                        >
+                            <FaSave size={20} />
+                            <span className="text-lg font-medium">Save Product</span>
+                        </button>
                     </div>
 
-                    {/* Image URLs */}
-                    <div>
-                        <label className="block mb-2 font-medium text-white">Image URLs</label>
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                placeholder="Enter image URL"
-                                value={imageInput}
-                                onChange={e => setImageInput(e.target.value)}
-                                className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white text-black"
-                            />
-                            <button
-                                type="button"
-                                onClick={handleImageAdd}
-                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-                            >
-                                <FaImage/>
-                            </button>
-                        </div>
-                        <div className="flex flex-wrap gap-2 mt-2">
-                            {product.imageUrl.map((url, i) => (
-                                <div key={i} className="relative w-24 h-24 border rounded overflow-hidden">
-                                    <img src={url} alt="preview" className="w-full h-full object-cover"/>
-                                    <FaTimes
-                                        className="absolute top-1 right-1 p-1 text-black bg-white rounded-full shadow cursor-pointer hover:bg-red-200"
-                                        onClick={() => handleImageRemove(i)}
-                                        size={18}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
 
-                    {/* Submit */}
-                    <button
-                        type="submit"
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-md"
-                    >
-                        <FaPlusCircle size={20}/>
-                        <span>Add Product</span>
-                    </button>
                 </form>
             </div>
         </div>

@@ -1,10 +1,12 @@
 import { createContext } from "react";
-import { StateValue } from "../types/type.ts";
+import { MyContextType } from "@/types/type.ts";
 
-const defaultState: StateValue = {
+const defaultState: MyContextType = {
     mode: "light",
-    toggleMode: () => {}
+    toggleMode: () => {},
+    products: [],
+    loadProducts: async () => {},
 };
 
-const MyContext = createContext<StateValue>(defaultState);
+const MyContext = createContext<MyContextType>(defaultState);
 export default MyContext;

@@ -32,6 +32,7 @@
       "@/firebase/*": ["src/firebase/*"],
       "@pages/*": ["src/pages/*"],
       "@redux/*": ["src/redux/*"],
+      "@services/*": ["src/services/*"],
       "@/types/*": ["src/types/*"]
     }
   },

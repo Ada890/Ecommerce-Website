@@ -9,7 +9,7 @@ import Orders from "@components/Orders.tsx";
 import Cart from "@pages/Cart.tsx";
 import NoPage from "@pages/NoPage.tsx";
 import MyState from "@context/MyState.tsx";
-import AllProducts from "@components/AllProducts.tsx";
+import AllProducts from "@pages/AllProducts.tsx";
 import Login from "@pages/Login.tsx";
 import Signup from "@pages/Signup.tsx";
 import Dashboard from "@pages/admin/Dashboard";

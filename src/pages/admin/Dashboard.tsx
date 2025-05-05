@@ -8,7 +8,7 @@ import {
     FaPlusCircle
 } from 'react-icons/fa';
 import { orders } from '../../constants';
-import DashboardTab from '@components/DashboardTab';
+import DashboardTab from '@components/admin/DashboardTab.tsx';
 import MyContext from '@context/myContext';
 
 const Dashboard: React.FC = () => {

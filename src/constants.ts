@@ -1,15 +1,14 @@
 import {
-    Product,
     TestimonialItem,
-    QuickLink,
+    QuickLink, Section, Product,
 } from "./types/type.ts";
-import Product1 from "@assets/Product1.jpg";
-import DummyProduct from "@assets/DummyProduct.png";
 import {
     FaMedal,
     FaGem,
     FaHandshake
 } from 'react-icons/fa';
+import Product1 from "@assets/Product1.jpg";
+import DummyProduct from "@assets/DummyProduct.png";
 
 export const STORE_NAME = "NavBharat Khadi"
 
@@ -22,39 +21,11 @@ export const SUPPORT = {
 };
 
 
-export const products: Product[] = [
-    {
-        id: 1,
-        title: 'Shirt',
-        description: 'A stylish, comfortable shirt perfect for casual outings and office wear, crafted with premium fabric.',
-        tags: ['New Arrival', 'Limited Edition'],
-        price: 2999,
-        imageUrl: [Product1, DummyProduct, Product1, Product1],
-    },
-    {
-        id: 2,
-        title: 'Pant',
-        description: 'Modern pants designed for versatility and durability, offering a sleek look suitable for all occasions.',
-        tags: ['Best Seller'],
-        price: 3999,
-        // imageUrl: 'https://via.placeholder.com/300',
-    },
-    {
-        id: 3,
-        title: 'Hoddie',
-        description: 'A trendy hoddie that combines comfort with a stylish design, ideal for casual wear in cooler weather.',
-        tags: ['Limited Edition'],
-        price: 4999,
-        // No imageUrl provided to test default image
-    },
-    {
-        id: 4,
-        title: 'Kurta',
-        description: 'Elegant kurta featuring intricate designs and premium fabric, perfect for traditional and festive occasions.',
-        tags: ['Sale', 'Popular'],
-        price: 1999,
-        // imageUrl: 'https://via.placeholder.com/300',
-    },
+export const sections: Section[] = [
+    { title: 'Top Collection', tag: 'top-collection' },
+    { title: 'Shirts', tag: 'shirt' },
+    { title: 'Pants', tag: 'pant' },
+    { title: 'Kurtas', tag: 'kurta' },
 ];
 
 
@@ -86,30 +57,6 @@ export const quickLinks: QuickLink[] = [
 ];
 
 
-export const users = [
-    {
-        id: 1,
-        name: 'John Doe',
-        address: '123 Main St, City A',
-        pincode: '123456',
-        phone: '+911234567890',
-    },
-    {
-        id: 2,
-        name: 'Jane Smith',
-        address: '456 Park Ave, City B',
-        pincode: '654321',
-        phone: '+919876543210',
-    },
-    {
-        id: 3,
-        name: 'Alice Johnson',
-        address: '789 Broadway, City C',
-        pincode: '112233',
-        phone: '+911112223334',
-    },
-];
-
 export const orders = [
     {
         id: 101,
@@ -128,5 +75,41 @@ export const orders = [
         user: 'Alice Johnson',
         total: 6999,
         date: '2023-04-05',
+    },
+];
+
+export const products: Product[] = [
+    {
+        id: "1",
+        title: 'Shirt',
+        description: 'A stylish, comfortable shirt perfect for casual outings and office wear, crafted with premium fabric.',
+        tags: ['New Arrival', 'Limited Edition'],
+        price: 2999,
+        imageUrl: [Product1, DummyProduct, Product1, Product1],
+        category: "",
+        time: "",
+        date: ""
+    },
+    {
+        id: "2",
+        title: 'Pant',
+        description: 'Modern pants designed for versatility and durability, offering a sleek look suitable for all occasions.',
+        tags: ['Best Seller'],
+        price: 3999,
+        imageUrl: ['https://via.placeholder.com/300'],
+        category: "",
+        time: "",
+        date: ""
+    },
+    {
+        id: "3",
+        title: 'Hoddie',
+        description: 'A trendy hoddie that combines comfort with a stylish design, ideal for casual wear in cooler weather.',
+        tags: ['Limited Edition'],
+        price: 4999,
+        imageUrl: ['https://via.placeholder.com/300'],
+        category: "",
+        time: "",
+        date: ""
     },
 ];
