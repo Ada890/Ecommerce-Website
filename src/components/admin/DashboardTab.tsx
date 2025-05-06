@@ -3,45 +3,45 @@ import { useNavigate } from 'react-router-dom';
 import MyContext from '@context/myContext.ts';
 import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore';
 import { fireDB } from '@/firebase/FirebaseConfig.tsx';
-import { Product, User } from '@/types/type.ts';
+import { User } from '@/types/type.ts';
 import toast from 'react-hot-toast';
 import { FiEdit, FiTrash2 } from 'react-icons/fi';
 import { DashboardTabProps } from '@/types/type.ts';
-import {getAllProducts} from "@services/productService";
 
 const tabOptions = ['Products', 'Users', 'Orders'];
 
 const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalUsers }) => {
-    const { mode } = useContext(MyContext);
-    const [activeTab, setActiveTab] = useState<string>('Products');
-    const [products, setProducts] = useState<Product[]>([]);
+    const { mode, products, loadProducts } = useContext(MyContext);
     const [users, setUsers] = useState<User[]>([]);
+    const [activeTab, setActiveTab] = useState<string>('Products');
     const navigate = useNavigate();
 
     const textClass = mode === 'dark' ? 'text-white' : 'text-gray-900';
 
+    // whenever context.products changes, update the dashboard totals
     useEffect(() => {
-        const fetchAll = async () => {
-            const prodList = await getAllProducts();
-            setProducts(prodList);
-            setTotalProducts(prodList.length);
+        setTotalProducts(products.length);
+    }, [products, setTotalProducts]);
 
+    // fetch users once
+    useEffect(() => {
+        (async () => {
             const userSnap = await getDocs(collection(fireDB, 'users'));
             const userList: User[] = [];
             userSnap.forEach(s => userList.push({ id: s.id, ...(s.data() as Omit<User, 'id'>) }));
             setUsers(userList);
             setTotalUsers(userList.length);
-        };
-        fetchAll();
-    }, []);
+        })();
+    }, [setTotalUsers]);
 
     const handleDelete = async (id: string, title: string) => {
         if (!window.confirm(`Delete "${title}"?`)) return;
         await deleteDoc(doc(fireDB, 'products', id));
-        const updated = products.filter(p => p.id !== id);
-        setProducts(updated);
-        setTotalProducts(updated.length);
         toast.success('Deleted');
+
+        // re‑load products from context service
+        await loadProducts();
+        // no need to call setTotalProducts here—your effect above will fire
     };
 
     return (
@@ -51,8 +51,14 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`px-4 py-2 text-sm sm:text-base font-medium rounded-t ${activeTab === tab ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-600'}`}
-                    >{tab}</button>
+                        className={`px-4 py-2 text-sm sm:text-base font-medium rounded-t ${
+                            activeTab === tab
+                                ? 'border-b-2 border-blue-500 text-blue-600'
+                                : 'text-gray-600'
+                        }`}
+                    >
+                        {tab}
+                    </button>
                 ))}
             </div>
 
@@ -60,17 +66,45 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                 {activeTab === 'Products' && (
                     <div className="overflow-x-auto">
                         <table className={`min-w-[600px] w-full align-middle ${textClass}`}>
-                            <thead><tr className="border-b"><th className="py-2 align-middle">ID</th><th className="py-2 align-middle">Title</th><th className="py-2 align-middle">Tags</th><th className="py-2 align-middle">Price</th><th className="py-2 align-middle">Actions</th></tr></thead>
+                            <thead>
+                            <tr className="border-b">
+                                <th className="py-2">ID</th>
+                                <th className="py-2">Title</th>
+                                <th className="py-2">Tags</th>
+                                <th className="py-2">Price</th>
+                                <th className="py-2">Actions</th>
+                            </tr>
+                            </thead>
                             <tbody>
                             {products.map(p => (
-                                <tr key={p.id} onClick={() => navigate(`/productInfo/${p.id}`)} className="hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
-                                    <td className="py-2 align-middle">{p.id}</td>
-                                    <td className="py-2 align-middle">{p.title}</td>
-                                    <td className="py-2 align-middle text-sm">{p.tags.join(', ')}</td>
-                                    <td className="py-2 align-middle">₹ {p.price.toLocaleString('en-IN')}</td>
-                                    <td className="py-2 align-middle flex items-center gap-3">
-                                        <button onClick={e => { e.stopPropagation(); navigate(`/update-product/${p.id}`); }} className="text-blue-500 hover:text-blue-700 text-lg"><FiEdit/></button>
-                                        <button onClick={e => { e.stopPropagation(); handleDelete(p.id!, p.title); }} className="text-red-500 hover:text-red-700 text-lg"><FiTrash2/></button>
+                                <tr
+                                    key={p.id}
+                                    onClick={() => navigate(`/productInfo/${p.id}`)}
+                                    className="hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                                >
+                                    <td className="py-2">{p.id}</td>
+                                    <td className="py-2">{p.title}</td>
+                                    <td className="py-2 text-sm">{p.tags.join(', ')}</td>
+                                    <td className="py-2">₹ {p.price.toLocaleString('en-IN')}</td>
+                                    <td className="py-2 flex items-center gap-3">
+                                        <button
+                                            onClick={e => {
+                                                e.stopPropagation();
+                                                navigate(`/update-product/${p.id}`);
+                                            }}
+                                            className="text-blue-500 hover:text-blue-700 text-lg"
+                                        >
+                                            <FiEdit />
+                                        </button>
+                                        <button
+                                            onClick={e => {
+                                                e.stopPropagation();
+                                                handleDelete(p.id!, p.title);
+                                            }}
+                                            className="text-red-500 hover:text-red-700 text-lg"
+                                        >
+                                            <FiTrash2 />
+                                        </button>
                                     </td>
                                 </tr>
                             ))}
@@ -82,14 +116,21 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                 {activeTab === 'Users' && (
                     <div className="overflow-x-auto">
                         <table className={`min-w-[600px] w-full align-middle ${textClass}`}>
-                            <thead><tr className="border-b"><th className="py-2 align-middle">ID</th><th className="py-2 align-middle">Name</th><th className="py-2 align-middle">Email</th><th className="py-2 align-middle">Role</th></tr></thead>
+                            <thead>
+                            <tr className="border-b">
+                                <th className="py-2">ID</th>
+                                <th className="py-2">Name</th>
+                                <th className="py-2">Email</th>
+                                <th className="py-2">Role</th>
+                            </tr>
+                            </thead>
                             <tbody>
                             {users.map(u => (
                                 <tr key={u.id} className="hover:bg-gray-100 dark:hover:bg-gray-700">
-                                    <td className="py-2 align-middle">{u.id}</td>
-                                    <td className="py-2 align-middle">{u.name}</td>
-                                    <td className="py-2 align-middle">{u.email}</td>
-                                    <td className="py-2 align-middle">{u.role}</td>
+                                    <td className="py-2">{u.id}</td>
+                                    <td className="py-2">{u.name}</td>
+                                    <td className="py-2">{u.email}</td>
+                                    <td className="py-2">{u.role}</td>
                                 </tr>
                             ))}
                             </tbody>
@@ -97,7 +138,11 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                     </div>
                 )}
 
-                {activeTab === 'Orders' && <div className="text-center text-gray-400 text-sm sm:text-base">Coming Soon: Orders Table</div>}
+                {activeTab === 'Orders' && (
+                    <div className="text-center text-gray-400 text-sm sm:text-base">
+                        Coming Soon: Orders Table
+                    </div>
+                )}
             </div>
         </div>
     );

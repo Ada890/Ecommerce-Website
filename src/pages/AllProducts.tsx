@@ -26,7 +26,6 @@ const AllProducts: React.FC = () => {
                 !selectedCategories.includes(p.category)
             ) return false;
             return p.price <= priceLimit;
-
         });
     }, [products, selectedCategories, priceLimit]);
 
@@ -35,16 +34,17 @@ const AllProducts: React.FC = () => {
             <div className="flex flex-col md:flex-row">
                 {/* Sidebar / Filters */}
                 <aside
-                    className={`relative
-            md:fixed md:top-16 md:left-0 md:w-64 md:h-[calc(100vh-8rem)]
+                    className={`
+            relative
+            md:sticky md:top-16 md:bottom-16 md:w-64
             p-4 overflow-auto z-20
             border-b md:border-b-0 md:border-r
+            max-h-[calc(100vh-8rem)]
             ${mode === 'dark'
                         ? 'bg-gray-900 text-white border-gray-700'
                         : 'bg-white text-gray-900 border-gray-200'}
           `}
                 >
-                    {/* Category Section */}
                     <div className="mb-6">
                         <h3 className="text-lg font-semibold">Category</h3>
                         <div className="mt-2 space-y-1">
@@ -110,9 +110,10 @@ const AllProducts: React.FC = () => {
 
                 {/* Main content */}
                 <main
-                    className={`flex-1 p-4
+                    className={`
+            flex-1 p-4
             ${mode === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}
-            md:ml-64 md:mt-16 md:mb-16
+            md:mt-16 md:mb-16
           `}
                 >
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
