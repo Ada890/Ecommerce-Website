@@ -11,6 +11,7 @@ import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '@redux/store';
 import { addToCart } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
+import Loader from "@components/Loader.tsx";
 
 const ProductInfo: React.FC = () => {
     const { mode } = useContext(MyContext);
@@ -47,7 +48,7 @@ const ProductInfo: React.FC = () => {
         fetchProduct();
     }, [id]);
 
-    if (loading) return <div className="text-center p-4">Loading...</div>;
+    if (loading) return <Loader />;
     if (!product) return (
         <div className="p-4 text-center">
             <p className="text-red-500">Product not found.</p>
@@ -63,7 +64,7 @@ const ProductInfo: React.FC = () => {
     const handleAddToCart = () => {
         if (product) {
             dispatch(addToCart({ product, quantity }));
-            toast.success(`Added ${quantity} × ${product.title} to cart`);
+            toast.success(`Added to cart`);
             setQuantity(1);
         }
     };

@@ -60,6 +60,17 @@ export interface User {
     role: string;
 }
 
+export interface newUser {
+    name: string;
+    uid: string;
+    email: string | null;
+    phone: string;
+    role: string;
+    time: FieldValue;
+    cart: string[];
+    wishlist: string[];
+}
+
 export interface Order {
     id: number;
     user: string;

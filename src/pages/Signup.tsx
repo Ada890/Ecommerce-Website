@@ -6,6 +6,7 @@ import logo from '@assets/logo.png';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import {auth, fireDB} from "../firebase/FirebaseConfig.tsx";
+import {newUser} from "@/types/type.ts";
 
 const Signup: React.FC = () => {
     const [name, setName] = useState<string>('');
@@ -46,13 +47,15 @@ const Signup: React.FC = () => {
                 displayName: name,
             });
 
-            const user = {
+            const user: newUser = {
                 name: name,
                 uid: userCredential.user.uid,
                 email: userCredential.user.email,
                 phone: phone,
                 role: 'user',
                 time: serverTimestamp(),
+                cart: [],
+                wishlist: [],
             };
 
             await setDoc(doc(fireDB, "users", userCredential.user.uid), user);

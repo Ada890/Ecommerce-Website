@@ -48,7 +48,7 @@ const Login: React.FC = () => {
                 role,
             };
             localStorage.setItem('user', JSON.stringify(userData));
-            console.log(userData);
+            // console.log(userData);
 
             setEmail('');
             setPassword('');

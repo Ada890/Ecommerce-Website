@@ -28,7 +28,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <Link
                 to={`/productInfo/${product.id}`}
                 className={`flex-1 flex flex-col transition-transform transform hover:scale-105 cursor-pointer
-          ${mode === 'dark' ? 'bg-gray-800' : 'bg-white'}`}
+                ${mode === 'dark' ? 'bg-gray-800' : 'bg-white'}`}
             >
                 <div className="relative w-full pt-[75%] overflow-hidden bg-gray-200">
                     <img
