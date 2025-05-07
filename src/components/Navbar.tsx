@@ -1,6 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getAuth, signOut } from 'firebase/auth';
 import {
     FaShoppingCart,
@@ -17,7 +16,9 @@ import {
 } from 'react-icons/fa';
 import { STORE_NAME } from '../constants';
 import logo from '@assets/logo.png';
-import MyContext from '@context/myContext.ts';
+import MyContext from '@context/myContext';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@redux/store';
 
 const Navbar: React.FC = () => {
     const navigate = useNavigate();
@@ -28,9 +29,10 @@ const Navbar: React.FC = () => {
     const { mode, toggleMode } = useContext(MyContext);
     const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
-    const toggleSidebar = () => {
-        setIsSidebarOpen((prev) => !prev);
-    };
+    // get cart count from redux
+    const cartCount = useSelector((state: RootState) => state.cart.length);
+
+    const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
 
     const handleLogout = async () => {
         await signOut(getAuth());
@@ -39,9 +41,10 @@ const Navbar: React.FC = () => {
     };
 
     // Navbar background color changes based on mode
-    const navbarColor = mode === 'light'
-        ? 'oklch(0.359 0.144 278.697)'  // light mode: original navy blue
-        : 'oklch(0.2 0.1 278.697)';      // dark mode: darker navy blue
+    const navbarColor =
+        mode === 'light'
+            ? 'oklch(0.359 0.144 278.697)'
+            : 'oklch(0.2 0.1 278.697)';
 
     return (
         <nav className="fixed top-0 w-full z-50 shadow rounded-lg overflow-hidden" style={{ backgroundColor: navbarColor }}>
@@ -68,23 +71,25 @@ const Navbar: React.FC = () => {
                     </button>
                     <Link to="/cart" className="relative text-white">
                         <FaShoppingCart className="text-2xl" />
-                        <span className="absolute -top-1 -right-2 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
-                            3
-                        </span>
+                        {cartCount > 0 && (
+                            <span className="absolute -top-1 -right-2 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
+                {cartCount}
+              </span>
+                        )}
                     </Link>
                 </div>
 
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center space-x-4">
                     <Link to="/allproducts" className="flex items-center text-white hover:text-blue-300">
-                        <FaBoxOpen className="mr-1"/> All Products
+                        <FaBoxOpen className="mr-1" /> All Products
                     </Link>
                     <Link to="/orders" className="flex items-center text-white hover:text-blue-300">
-                        <FaClipboardList className="mr-1"/> Orders
+                        <FaClipboardList className="mr-1" /> Orders
                     </Link>
                     {user?.role === 'admin' && (
                         <Link to="/dashboard" className="flex items-center text-white hover:text-blue-300">
-                            <FaUserShield className="mr-1"/> Admin
+                            <FaUserShield className="mr-1" /> Admin
                         </Link>
                     )}
                     {user ? (
@@ -97,7 +102,6 @@ const Navbar: React.FC = () => {
                         </Link>
                     )}
 
-
                     <FaUserCircle className="text-2xl text-white" />
                     <button
                         onClick={toggleMode}
@@ -108,9 +112,11 @@ const Navbar: React.FC = () => {
                     </button>
                     <Link to="/cart" className="relative text-white">
                         <FaShoppingCart className="text-2xl" />
-                        <span className="absolute -top-1 -right-2 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
-                            3
-                        </span>
+                        {cartCount > 0 && (
+                            <span className="absolute -top-1 -right-2 bg-red-500 text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
+                {cartCount}
+              </span>
+                        )}
                     </Link>
                 </div>
             </div>
@@ -126,7 +132,7 @@ const Navbar: React.FC = () => {
                     className={`fixed left-0 top-0 h-full w-64 bg-gray-900 text-white p-5 shadow-lg transform transition-transform duration-300 delay-150 ${
                         isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
                     }`}
-                    onClick={(e) => e.stopPropagation()} // Prevent click propagation to overlay
+                    onClick={e => e.stopPropagation()} // Prevent click propagation to overlay
                 >
                     <button className="absolute top-4 right-4 text-white text-2xl" onClick={toggleSidebar}>
                         <FaTimes />

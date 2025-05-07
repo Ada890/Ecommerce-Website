@@ -10,18 +10,32 @@ const cartSlice = createSlice({
     reducers: {
         addToCart: (state, action: PayloadAction<CartItem>) => {
             const { product, quantity } = action.payload;
-            const existingItem = state.find(item => item.product.id === product.id);
-            if (existingItem) {
-                existingItem.quantity += quantity;
+            const existing = state.find(item => item.product.id === product.id);
+            if (existing) {
+                existing.quantity += quantity;
             } else {
-                state.push(action.payload);
+                state.push({ product, quantity });
             }
         },
-        removeFromCart: (state, action: PayloadAction<{ productId: number }>) => {
-            return state.filter(item => item.product.id !== action.payload.productId);
+        incrementQuantity: (state, action: PayloadAction<{ productId: string }>) => {
+            const item = state.find(i => i.product.id === action.payload.productId);
+            if (item) item.quantity += 1;
         },
+        decrementQuantity: (state, action: PayloadAction<{ productId: string }>) => {
+            const item = state.find(i => i.product.id === action.payload.productId);
+            if (item) {
+                if (item.quantity > 1) {
+                    item.quantity -= 1;
+                } else {
+                    return state.filter(i => i.product.id !== action.payload.productId);
+                }
+            }
+        },
+        removeFromCart: (state, action: PayloadAction<{ productId: string }>) => {
+            return state.filter(item => item.product.id !== action.payload.productId);
+        }
     },
 });
 
-export const { addToCart, removeFromCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, incrementQuantity, decrementQuantity } = cartSlice.actions;
 export default cartSlice.reducer;

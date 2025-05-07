@@ -1,4 +1,3 @@
-// src/pages/AllProducts.tsx
 import React, { useContext, useState, useMemo } from 'react';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
@@ -7,18 +6,15 @@ import { ProductCard } from '@components/ProductCard';
 const AllProducts: React.FC = () => {
     const { products, mode } = useContext(MyContext);
 
-    // derive unique categories
     const categories = useMemo(
         () => Array.from(new Set(products.map(p => p.category))),
         [products]
     );
 
-    // filter state
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [priceLimit, setPriceLimit] = useState<number>(2000);
     const [colorOpen, setColorOpen] = useState<boolean>(false);
 
-    // apply filters
     const filtered = useMemo(() => {
         return products.filter(p => {
             if (
