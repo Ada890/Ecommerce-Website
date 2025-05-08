@@ -16,7 +16,6 @@ const Cart: React.FC = () => {
     const cartItems = useSelector((state: RootState) => state.cart);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    // If empty, show only this:
     if (cartItems.length === 0) {
         return (
             <Layout>
@@ -33,7 +32,6 @@ const Cart: React.FC = () => {
         );
     }
 
-    // Otherwise render full cart
     const cardClass = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
     const buttonBgClass = mode === 'dark' ? 'bg-gray-800' : 'bg-white';
     const buttonTextClass = mode === 'dark' ? 'text-white' : 'text-gray-900';
@@ -55,6 +53,7 @@ const Cart: React.FC = () => {
                     <div className="w-full md:w-2/3 space-y-4">
                         {cartItems.map((item: CartItem) => {
                             const imageUrl = item.product.imageUrl?.[0] || DummyProduct;
+                            const isFabric = item.product.category === 'Fabrics';
                             return (
                                 <div key={item.product.id} className={`relative flex items-center p-4 rounded-lg shadow ${cardClass}`}>
                                     <button onClick={() => handleRemove(item.product.id)} className={`absolute top-2 right-2 ${iconClass}`}>
@@ -68,10 +67,16 @@ const Cart: React.FC = () => {
                                         <Link to={`/productInfo/${item.product.id}`} className="text-sm text-gray-400 hover:underline">
                                             {item.product.description}
                                         </Link>
-                                        <div className="mt-2 flex items-center">
-                                            <button onClick={() => handleDecrease(item.product.id)} className={`px-2 py-1 border rounded-l-md ${buttonBgClass} ${buttonTextClass}`}>-</button>
-                                            <span className={`px-3 py-1 border-t border-b ${buttonBgClass} ${buttonTextClass}`}>{item.quantity}</span>
-                                            <button onClick={() => handleIncrease(item.product.id)} className={`px-2 py-1 border rounded-r-md ${buttonBgClass} ${buttonTextClass}`}>+</button>
+                                        <div className="mt-2">
+                                            {isFabric ? (
+                                                <span className="text-sm font-medium">Length: {item.quantity.toFixed(2)} m</span>
+                                            ) : (
+                                                <div className="flex items-center">
+                                                    <button onClick={() => handleDecrease(item.product.id)} className={`px-2 py-1 border rounded-l-md ${buttonBgClass} ${buttonTextClass}`}>-</button>
+                                                    <span className={`px-3 py-1 border-t border-b ${buttonBgClass} ${buttonTextClass}`}>{item.quantity}</span>
+                                                    <button onClick={() => handleIncrease(item.product.id)} className={`px-2 py-1 border rounded-r-md ${buttonBgClass} ${buttonTextClass}`}>+</button>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="absolute bottom-2 right-4 text-lg font-bold">

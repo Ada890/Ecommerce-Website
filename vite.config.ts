@@ -19,6 +19,7 @@ export default defineConfig({
       '@pages': path.resolve(__dirname, 'src/pages'),
       '@redux': path.resolve(__dirname, 'src/redux'),
       '@services': path.resolve(__dirname, 'src/services'),
+      '@hooks': path.resolve(__dirname, 'src/hooks'),
       '@/types': path.resolve(__dirname, 'src/types')
     }
   }

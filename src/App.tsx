@@ -18,6 +18,7 @@ import AddProduct from "@pages/admin/AddProduct";
 import UpdateProduct from "@pages/admin/UpdateProduct";
 import { Toaster } from 'react-hot-toast';
 import ProtectedRoute from "@components/ProtectedRoute.tsx";
+import WishList from "@pages/WishList.tsx";
 
 
 
@@ -35,6 +36,7 @@ const App: React.FC = () => {
                     <Route element={<ProtectedRoute allowedRoles={["user", "admin"]} />}>
                         <Route path="/orders" element={<Orders />} />
                         <Route path="/cart" element={<Cart />} />
+                        <Route path="/wishlist" element={<WishList />}/>
                     </Route>
                     <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                         <Route path="/dashboard" element={<Dashboard />} />
