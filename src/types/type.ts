@@ -28,6 +28,13 @@ export interface Product {
     date: string;
 }
 
+export interface Showcase {
+    icon: string;
+    label: string;
+    category: string;
+    subCategory?: string;
+}
+
 export interface CartItem {
     product: typeof products[0];
     quantity: number;

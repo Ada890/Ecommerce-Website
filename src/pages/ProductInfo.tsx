@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FaShoppingCart, FaHeart, FaRegHeart } from 'react-icons/fa';
 import { doc, getDoc } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
 import { fireDB } from '@/firebase/FirebaseConfig';
 import { Product } from '@/types/type';
 import DummyProduct from '@assets/DummyProduct.png';
@@ -12,20 +13,26 @@ import type { AppDispatch } from '@redux/store';
 import { addToCart } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
 import Loader from "@components/Loader.tsx";
+import { useWishlist } from '@hooks/useWishlist';
 
 const ProductInfo: React.FC = () => {
     const { mode } = useContext(MyContext);
     const { id } = useParams<{ id: string }>();
     const dispatch = useDispatch<AppDispatch>();
+    const auth = getAuth();
+    const uid = auth.currentUser?.uid || null;
 
+    // Wishlist hook
+    const { wishlist, toggleWishlist, loading: wishlistLoading } = useWishlist(uid);
+
+    // Product state
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-    const [isWishlisted, setIsWishlisted] = useState(false);
 
+    // Options state
     const colors = ['red', 'blue', 'green', 'yellow', 'black'];
     const sizes = ['S', 'M', 'L', 'XL', '2XL'];
-
     const [selectedColor, setSelectedColor] = useState(colors[0]);
     const [selectedSize, setSelectedSize] = useState(sizes[1]);
     const [quantity, setQuantity] = useState(1);
@@ -37,7 +44,8 @@ const ProductInfo: React.FC = () => {
             try {
                 const docRef = doc(fireDB, 'products', id);
                 const docSnap = await getDoc(docRef);
-                setProduct(docSnap.exists() ? (docSnap.data() as Product) : null);
+                const prod = docSnap.exists() ? (docSnap.data() as Product) : null;
+                setProduct(prod);
             } catch {
                 setProduct(null);
             } finally {
@@ -55,11 +63,15 @@ const ProductInfo: React.FC = () => {
         </div>
     );
 
+    // Image sources
     const images = product.imageUrl?.length ? product.imageUrl : [DummyProduct];
-    const toggleWishlist = () => setIsWishlisted(prev => !prev);
+    const isWishlisted = id ? wishlist.includes(id) : false;
+
+    // Quantity handlers
     const decreaseQuantity = () => quantity > 1 && setQuantity(q => q - 1);
     const increaseQuantity = () => setQuantity(q => q + 1);
 
+    // Cart handler
     const handleAddToCart = () => {
         if (!product) return;
         const item = product.category === 'Fabrics'
@@ -71,6 +83,7 @@ const ProductInfo: React.FC = () => {
         setLength(1);
     };
 
+    // Price calculations
     const perMeterPrice = product.price || 0;
     const totalFabricPrice = (perMeterPrice * length).toLocaleString('en-IN');
     const totalStandardPrice = product.price.toLocaleString('en-IN');
@@ -88,8 +101,9 @@ const ProductInfo: React.FC = () => {
                                 className="w-full h-96 object-cover transition-transform duration-300 hover:scale-105"
                             />
                             <button
-                                onClick={toggleWishlist}
-                                className="absolute bottom-2 right-2 bg-white dark:bg-gray-700 p-2 rounded-full shadow-md"
+                                onClick={() => id && toggleWishlist(id)}
+                                disabled={wishlistLoading}
+                                className="absolute bottom-2 right-2 bg-white dark:bg-gray-700 p-2 rounded-full shadow-md disabled:opacity-50"
                             >
                                 {isWishlisted ? <FaHeart className="text-red-500" /> : <FaRegHeart className="text-gray-500" />}
                             </button>

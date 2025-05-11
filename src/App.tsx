@@ -19,6 +19,7 @@ import UpdateProduct from "@pages/admin/UpdateProduct";
 import { Toaster } from 'react-hot-toast';
 import ProtectedRoute from "@components/ProtectedRoute.tsx";
 import WishList from "@pages/WishList.tsx";
+import Category from "@pages/Category.tsx";
 
 
 
@@ -31,18 +32,23 @@ const App: React.FC = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/signup" element={<Signup />} />
+
                     <Route path="/allproducts" element={<AllProducts />} />
                     <Route path="/productInfo/:id" element={<ProductInfo />} />
+                    <Route path="/category/:category/:subCategory?" element={<Category />} />
+
                     <Route element={<ProtectedRoute allowedRoles={["user", "admin"]} />}>
                         <Route path="/orders" element={<Orders />} />
                         <Route path="/cart" element={<Cart />} />
                         <Route path="/wishlist" element={<WishList />}/>
                     </Route>
+
                     <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/add-product" element={<AddProduct />} />
                         <Route path="/update-product/:id" element={<UpdateProduct />} />
                     </Route>
+
                     <Route path="/*" element={<NoPage />} />
                 </Routes>
             </Router>
