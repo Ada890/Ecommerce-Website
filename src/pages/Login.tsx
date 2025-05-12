@@ -4,7 +4,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
-import {auth, fireDB} from '../firebase/FirebaseConfig.tsx';
+import {auth, fireDB} from '@/firebase/FirebaseConfig.tsx';
 import { doc, getDoc } from 'firebase/firestore';
 
 const Login: React.FC = () => {
@@ -40,12 +40,14 @@ const Login: React.FC = () => {
             const userDocRef = doc(fireDB, "users", userCredential.user.uid);
             const userSnap = await getDoc(userDocRef);
             const role = userSnap.exists() && userSnap.data().role ? userSnap.data().role : 'user';
+            const persistedMode = localStorage.getItem('mode') ?? 'light';
 
             const userData = {
                 uid: userCredential.user.uid,
                 email: userCredential.user.email,
                 name: userCredential.user.displayName,
                 role,
+                mode: persistedMode,
             };
             localStorage.setItem('user', JSON.stringify(userData));
             // console.log(userData);

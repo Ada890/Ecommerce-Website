@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CartItem } from '../types/type';
+import { CartItem } from '@/types/type';
 
 type CartState = CartItem[];
 const initialState: CartState = [];

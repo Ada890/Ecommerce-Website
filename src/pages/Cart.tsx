@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '@redux/store';
 import { incrementQuantity, decrementQuantity, removeFromCart } from '@redux/cartSlice';
 import DummyProduct from '@assets/DummyProduct.png';
-import { CartItem } from '../types/type';
+import { CartItem } from '@/types/type';
 
 const Cart: React.FC = () => {
     const { mode } = useContext(MyContext);

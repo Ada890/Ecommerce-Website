@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import {auth, fireDB} from "../firebase/FirebaseConfig.tsx";
+import {auth, fireDB} from "@/firebase/FirebaseConfig.tsx";
 import {newUser} from "@/types/type.ts";
 
 const Signup: React.FC = () => {

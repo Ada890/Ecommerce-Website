@@ -1,14 +1,21 @@
-// src/components/ProductList.tsx
 import React, { useContext } from 'react';
 import MyContext from '@context/myContext';
 import { ProductCard } from './ProductCard';
 import { sections } from '../constants';
+import Loader from './Loader';
 
 export const ProductList: React.FC = () => {
     const { mode, products } = useContext(MyContext);
 
+    if (!products || products.length === 0) {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <Loader />
+            </div>
+        );
+    }
+
     return (
-        // smaller gap between sections
         <div className="space-y-3">
             {sections.map(sec => {
                 const filtered = products.filter(p => p.tags.includes(sec.tag));
@@ -20,7 +27,6 @@ export const ProductList: React.FC = () => {
                         className={`${mode === 'dark' ? 'bg-gray-900' : 'bg-gray-100'} py-4 px-4 sm:px-6 lg:px-8`}
                     >
                         <div className="max-w-7xl mx-auto">
-                            {/* use border-b on h2 for tight underline */}
                             <h2
                                 className={
                                     mode === 'dark'
