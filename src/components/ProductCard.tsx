@@ -6,7 +6,7 @@ import { ProductCardProps } from '@/types/type';
 import MyContext from '@context/myContext';
 import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '@redux/store';
-import { addToCart } from '@redux/cartSlice';
+import { addToCartAsync } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
 import { useWishlist } from '@hooks/useWishlist';
 
@@ -17,14 +17,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     // get uid from stored user
     const uid = JSON.parse(localStorage.getItem('user') || '{}')?.uid || null;
     const { wishlist, toggleWishlist } = useWishlist(uid);
-    const isWishlisted = product.id && wishlist.includes(product.id);
+    const isWishlisted = product.id ? wishlist.includes(product.id) : false;
 
-    const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dispatch(addToCart({ product, quantity: 1 }));
-        toast.success('Product added to cart');
-    };
+    const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault()
+        e.stopPropagation()
+
+        if (!product.id) {
+            return toast.error('Invalid product ID')
+        }
+
+        const payload = { productId: product.id, quantity: 1 }
+        try {
+            await dispatch(addToCartAsync(payload)).unwrap()
+            toast.success('Product added to cart')
+        } catch (err) {
+            toast.error((err as string) || 'Failed to add to cart')
+        }
+    }
+
 
     const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -35,6 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     return (
         <Link
             to={`/productInfo/${product.id}`}
+            state={{ product }}
             className={`flex flex-row md:flex-col items-center md:items-stretch p-4 rounded-lg shadow-md transition-transform transform hover:scale-105 cursor-pointer ${
                 mode === 'dark' ? 'bg-gray-800' : 'bg-white'
             }`}
@@ -49,8 +61,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
             <div className="ml-4 md:ml-0 mt-0 md:mt-4 flex-1 flex flex-col justify-between w-2/3 md:w-full">
                 <div>
-                    <h2 className={`text-lg font-semibold truncate ${mode === 'dark' ? 'text-white' : 'text-gray-900'}`}>{product.title}</h2>
-                    <p className={`text-sm line-clamp-3 mt-1 ${mode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{product.description}</p>
+                    <h2
+                        className={`text-lg font-semibold truncate ${
+                            mode === 'dark' ? 'text-white' : 'text-gray-900'
+                        }`}
+                    >
+                        {product.title}
+                    </h2>
+                    <p
+                        className={`text-sm line-clamp-3 mt-1 ${
+                            mode === 'dark' ? 'text-gray-300' : 'text-gray-600'
+                        }`}
+                    >
+                        {product.description}
+                    </p>
                     <div className="flex flex-wrap gap-1 mt-2">
                         {product.tags.map((tag, idx) => (
                             <span
@@ -59,17 +83,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                                     mode === 'dark' ? 'text-blue-400 bg-blue-900' : 'text-blue-600 bg-blue-100'
                                 }`}
                             >
-                                {tag}
-                            </span>
+                {tag}
+              </span>
                         ))}
                     </div>
                 </div>
 
                 <div className="mt-3 flex items-center justify-between">
-                    <span className={`text-xl font-bold ${mode === 'dark' ? 'text-white' : 'text-gray-900'}`}>₹{product.price.toLocaleString('en-IN')}</span>
+          <span
+              className={`text-xl font-bold ${
+                  mode === 'dark' ? 'text-white' : 'text-gray-900'
+              }`}
+          >
+            ₹{product.price.toLocaleString('en-IN')}
+          </span>
                     <div className="flex items-center">
                         <button onClick={handleToggle} className="p-2 rounded-full">
-                            {isWishlisted ? <FaHeart className="text-red-500" /> : <FaRegHeart className="text-gray-500" />}
+                            {isWishlisted ? (
+                                <FaHeart className="text-red-500" />
+                            ) : (
+                                <FaRegHeart className="text-gray-500" />
+                            )}
                         </button>
                         <button
                             onClick={handleAddToCart}
@@ -83,3 +117,5 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </Link>
     );
 };
+
+export default ProductCard;

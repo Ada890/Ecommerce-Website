@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Home from "./pages/Home.tsx";
 import {
     BrowserRouter as Router,
@@ -20,10 +20,30 @@ import { Toaster } from 'react-hot-toast';
 import ProtectedRoute from "@components/ProtectedRoute.tsx";
 import WishList from "@pages/WishList.tsx";
 import Category from "@pages/Category.tsx";
+import { useDispatch } from 'react-redux';
+import type { AppDispatch } from '@redux/store';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { fireDB } from '@/firebase/FirebaseConfig';
+import { setCart } from '@redux/cartSlice';
 
 
 
 const App: React.FC = () => {
+    const dispatch = useDispatch<AppDispatch>();
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const uid: string | undefined = user?.uid;
+
+    useEffect(() => {
+        if (!uid) return;
+        const unsub = onSnapshot(doc(fireDB, 'users', uid), docSnap => {
+            if (docSnap.exists()) {
+                const serverCart = docSnap.data().cart || [];
+                dispatch(setCart(serverCart));
+            }
+        });
+        return () => unsub();
+    }, [dispatch, uid]);
+
     return (
         <MyState>
             <Router>
