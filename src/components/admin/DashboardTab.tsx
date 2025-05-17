@@ -90,7 +90,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                                         <button
                                             onClick={e => {
                                                 e.stopPropagation();
-                                                navigate(`/update-product/${p.id}`);
+                                                navigate(`/update-product/${p.id}`, { state: { product: p } });
                                             }}
                                             className="text-blue-500 hover:text-blue-700 text-lg"
                                         >

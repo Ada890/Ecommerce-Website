@@ -122,17 +122,18 @@ const Cart: React.FC = () => {
                                     <div className="ml-4 flex-1 flex flex-col">
                                         <Link
                                             to={`/productInfo/${pid}`}
+                                            state={{ product }}
                                             className="text-lg font-bold text-blue-500 hover:underline"
                                         >
                                             {product.title}
                                         </Link>
                                         <Link
                                             to={`/productInfo/${pid}`}
+                                            state={{ product }}
                                             className="text-sm text-gray-400 hover:underline"
                                         >
                                             {product.description}
                                         </Link>
-
                                         <div className="mt-2">
                                             {isFabric ? (
                                                 <span className="text-sm font-medium">
