@@ -130,7 +130,6 @@ const HeroSection: React.FC = () => {
     return (
         <section className={`${sectionBg} ${sectionText} py-8 px-4 sm:px-6 lg:px-8`}>
             <div className="max-w-7xl mx-auto">
-                {/* Mobile: swipeable + auto-play */}
                 <div
                     className="md:hidden relative overflow-hidden"
                     onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }}
