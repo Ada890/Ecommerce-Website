@@ -12,6 +12,7 @@
   "trailingSlash": false,
 
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/static/:path*", "destination": "/static/:path*" },
+    { "source": "/:path((?!.*\\.).*)", "destination": "/index.html" }
   ]
 }

@@ -69,7 +69,7 @@ const App: React.FC = () => {
                         <Route path="/update-product/:id" element={<UpdateProduct />} />
                     </Route>
 
-                    <Route path="/*" element={<NoPage />} />
+                    <Route path="*" element={<NoPage />} />
                 </Routes>
             </Router>
         </MyState>
