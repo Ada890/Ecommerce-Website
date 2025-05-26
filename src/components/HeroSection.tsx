@@ -112,9 +112,12 @@ const HeroSection: React.FC = () => {
                 Unlock even more exclusive member deals when you become a Plus or Diamond member.....
             </p>
             <div className="flex gap-2">
-                <button className={`${btnPrimary} text-white px-4 py-2 rounded-md font-medium transition-colors text-sm`}>
+                <Link
+                    to="/allproducts"
+                    className={`${btnPrimary} text-white px-4 py-2 rounded-md font-medium transition-colors text-sm`}
+                >
                     Shop Now
-                </button>
+                </Link>
                 <button className={`bg-transparent border ${btnSecondary} px-4 py-2 rounded-md font-medium transition-colors text-sm`}>
                     Learn more
                 </button>
