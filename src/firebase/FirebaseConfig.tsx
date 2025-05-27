@@ -9,13 +9,13 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-    apiKey: "AIzaSyBp5RbuJy75SvlpqYp8kV39YpJZTtN1sRE",
-    authDomain: "navbharat-khadi.firebaseapp.com",
-    projectId: "navbharat-khadi",
-    storageBucket: "navbharat-khadi.firebasestorage.app",
-    messagingSenderId: "1003683575185",
-    appId: "1:1003683575185:web:76afe55f0f226cdb6bd630",
-    measurementId: "G-0Z8Z2KSW70"
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_FIREBASE_APP_ID,
+    measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 // Initialize Firebase
