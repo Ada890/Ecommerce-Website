@@ -1,14 +1,12 @@
 import {
     TestimonialItem,
-    QuickLink, Section, Product,
+    QuickLink, Section,
 } from "./types/type.ts";
 import {
     FaMedal,
     FaGem,
     FaHandshake
 } from 'react-icons/fa';
-import Product1 from "@assets/Product1.jpg";
-import DummyProduct from "@assets/DummyProduct.png";
 
 export const STORE_NAME = "NavBharat Khadi"
 
@@ -57,59 +55,3 @@ export const quickLinks: QuickLink[] = [
 ];
 
 
-export const orders = [
-    {
-        id: 101,
-        user: 'John Doe',
-        total: 8999,
-        date: '2023-04-01',
-    },
-    {
-        id: 102,
-        user: 'Jane Smith',
-        total: 12999,
-        date: '2023-04-03',
-    },
-    {
-        id: 103,
-        user: 'Alice Johnson',
-        total: 6999,
-        date: '2023-04-05',
-    },
-];
-
-export const products: Product[] = [
-    {
-        id: "1",
-        title: 'Shirt',
-        description: 'A stylish, comfortable shirt perfect for casual outings and office wear, crafted with premium fabric.',
-        tags: ['New Arrival', 'Limited Edition'],
-        price: 2999,
-        imageUrl: [Product1, DummyProduct, Product1, Product1],
-        category: "",
-        time: "",
-        date: ""
-    },
-    {
-        id: "2",
-        title: 'Pant',
-        description: 'Modern pants designed for versatility and durability, offering a sleek look suitable for all occasions.',
-        tags: ['Best Seller'],
-        price: 3999,
-        imageUrl: ['https://via.placeholder.com/300'],
-        category: "",
-        time: "",
-        date: ""
-    },
-    {
-        id: "3",
-        title: 'Hoddie',
-        description: 'A trendy hoddie that combines comfort with a stylish design, ideal for casual wear in cooler weather.',
-        tags: ['Limited Edition'],
-        price: 4999,
-        imageUrl: ['https://via.placeholder.com/300'],
-        category: "",
-        time: "",
-        date: ""
-    },
-];

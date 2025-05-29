@@ -1,5 +1,4 @@
 import {ReactNode} from "react";
-import {products} from "../constants.ts";
 import { IconType } from 'react-icons';
 import { FieldValue } from 'firebase/firestore';
 
@@ -35,10 +34,6 @@ export interface Showcase {
     subCategory?: string;
 }
 
-export interface CartItem {
-    product: typeof products[0];
-    quantity: number;
-}
 
 export interface ModalProps {
     isOpen: boolean;
@@ -127,4 +122,8 @@ export interface ProductCardProps { product: Product; }
 export interface Section {
     title: string;
     tag: string;
+}
+
+export interface LocationState {
+    product?: Product;
 }

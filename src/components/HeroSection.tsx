@@ -64,7 +64,7 @@ const HeroSection: React.FC = () => {
     const products: Showcase[] = [
         { icon: '👕', label: 'Shirt', category: 'shirts' },
         { icon: '👖', label: 'Pant',  category: 'pants'  },
-        { icon: '👔', label: 'Kurta', category: 'kurtas' },
+        { icon: '🧥', label: 'Kurta', category: 'kurtas' },
         { icon: '👘', label: 'Dhoti', category: 'dhotis' },
     ];
     const fabrics: Showcase[] = [

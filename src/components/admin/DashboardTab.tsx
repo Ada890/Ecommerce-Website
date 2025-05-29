@@ -79,7 +79,9 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                             {products.map(p => (
                                 <tr
                                     key={p.id}
-                                    onClick={() => navigate(`/productInfo/${p.id}`)}
+                                    onClick={() =>
+                                        navigate(`/productInfo/${p.id}`, { state: { product: p } })
+                                    }
                                     className="hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
                                 >
                                     <td className="py-2">{p.id}</td>

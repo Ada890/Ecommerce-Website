@@ -7,7 +7,6 @@ import {
     FaRegMoneyBillAlt,
     FaPlusCircle
 } from 'react-icons/fa';
-import { orders } from '../../constants';
 import DashboardTab from '@components/admin/DashboardTab.tsx';
 import MyContext from '@context/myContext';
 
@@ -16,7 +15,8 @@ const Dashboard: React.FC = () => {
 
     const [totalProducts, setTotalProducts] = useState<number>(0);
     const [totalUsers, setTotalUsers] = useState<number>(0);
-    const totalSales    = orders.reduce((acc, order) => acc + order.total, 0);
+    // const totalSales    = orders.reduce((acc, order) => acc + order.total, 0);
+    const totalSales    = 25000;
 
     const summaryCardClass =
         mode === 'dark'
