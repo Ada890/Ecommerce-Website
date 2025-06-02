@@ -25,6 +25,8 @@ import type { AppDispatch } from '@redux/store';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { fireDB } from '@/firebase/FirebaseConfig';
 import { setCart } from '@redux/cartSlice';
+import AboutUs from "@pages/AboutUs.tsx";
+import TermsAndConditions from "@pages/TermsAndConditions.tsx";
 
 
 
@@ -69,6 +71,8 @@ const App: React.FC = () => {
                         <Route path="/update-product/:id" element={<UpdateProduct />} />
                     </Route>
 
+                    <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+                    <Route path="/about-us" element={<AboutUs />} />
                     <Route path="*" element={<NoPage />} />
                 </Routes>
             </Router>

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import MyContext from '@context/myContext';
-import { testimonials } from '../constants';
+import { testimonials } from '../constants/constants.ts';
 
 const Testimonial: React.FC = () => {
     const { mode } = useContext(MyContext);

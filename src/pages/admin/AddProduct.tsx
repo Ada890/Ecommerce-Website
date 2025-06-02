@@ -9,26 +9,14 @@ import logo from '@assets/logo.png';
 import {TagInput} from "@components/admin/TagInput";
 import {ImageListInput} from "@components/admin/ImageListInput";
 import {CategorySelector} from "@components/admin/CategorySelector";
+import {ProductStatusToggles} from "@components/admin/ProductStatusToggles.tsx";
+import {initialProduct} from "../../constants";
 
 const AddProduct: React.FC = () => {
     const navigate = useNavigate();
     const [categories, setCategories] = useState<Category[]>([]);
 
-    const [product, setProduct] = useState<Product>({
-        title: '',
-        description: '',
-        price: 0,
-        tags: [],
-        imageUrl: [],
-        category: '',
-        subCategories: [],
-        time: '',
-        date: new Date().toLocaleString('en-US', {
-            month: 'short',
-            day: '2-digit',
-            year: 'numeric',
-        }),
-    });
+    const [product, setProduct] = useState<Product>(initialProduct);
 
     useEffect(() => {
         const loadCategories = async () => {
@@ -143,6 +131,15 @@ const AddProduct: React.FC = () => {
                         images={product.imageUrl}
                         onAdd={u => setProduct(prev => ({ ...prev, imageUrl: [...prev.imageUrl, u] }))}
                         onRemove={i => setProduct(prev => ({ ...prev, imageUrl: prev.imageUrl.filter((_, idx) => idx !== i) }))}
+                    />
+
+                    <ProductStatusToggles
+                        outOfStock={product.outOfStock}
+                        comingSoon={product.comingSoon}
+                        onToggle={(field, value) => setProduct(prev => ({
+                            ...prev,
+                            [field]: value
+                        }))}
                     />
 
                     {/* Save Button */}

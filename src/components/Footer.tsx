@@ -7,7 +7,7 @@ import {
     STORE_NAME,
     SUPPORT,
     quickLinks,
-} from '../constants';
+} from '../constants/constants.ts';
 
 const Footer: React.FC = () => {
     const { mode } = useContext(MyContext);

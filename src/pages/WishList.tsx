@@ -22,7 +22,7 @@ const WishList: React.FC = () => {
     if (loading) {
         return (
             <Layout>
-                <main className={`min-h-[60vh] flex items-center justify-center p-6 ${mode === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}>
+                <main className={`min-h-[60vh] flex items-center justify-center p-6 ${mode === 'dark' ? 'bg-gray-900' : 'bg-gray-100'}`}>
                     <Loader />
                 </main>
             </Layout>
@@ -34,7 +34,7 @@ const WishList: React.FC = () => {
 
     return (
         <Layout>
-            <main className={`min-h-[60vh] p-6 ${mode === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}>
+            <main className={`min-h-[60vh] p-6 ${mode === 'dark' ? 'bg-gray-900' : 'bg-gray-100'}`}>
                 <h1 className={`text-2xl font-bold mb-6 ${mode === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     {name}'s Wishlist
                 </h1>

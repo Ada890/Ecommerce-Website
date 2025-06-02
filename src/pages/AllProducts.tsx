@@ -104,7 +104,7 @@ const AllProducts: React.FC = () => {
                     </div>
                 </aside>
 
-                <main className={`flex-1 p-4 ${mode === 'dark' ? 'bg-gray-800' : 'bg-gray-50'} md:mt-16 md:mb-16`}>
+                <main className={`flex-1 p-4 ${mode === 'dark' ? 'bg-gray-900' : 'bg-gray-100'} md:mt-16 md:mb-16`}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {filtered.map(product => (
                             <ProductCard key={product.id} product={product} />

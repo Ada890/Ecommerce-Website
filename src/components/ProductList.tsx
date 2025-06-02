@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import MyContext from '@context/myContext';
 import { ProductCard } from './ProductCard';
-import { sections } from '../constants';
+import { sections } from '../constants/constants.ts';
 import Loader from './Loader';
 
 export const ProductList: React.FC = () => {

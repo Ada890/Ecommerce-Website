@@ -12,9 +12,9 @@ import {
     FaBoxOpen,
     FaClipboardList,
     FaUserShield,
-    FaSignOutAlt,
+    FaSignOutAlt, FaUsers,
 } from 'react-icons/fa';
-import { STORE_NAME } from '../constants';
+import { STORE_NAME } from '../constants/constants.ts';
 import logo from '@assets/logo.png';
 import MyContext from '@context/myContext';
 import { useSelector } from 'react-redux';
@@ -176,6 +176,10 @@ const Navbar: React.FC = () => {
                                 <span>Wishlist</span>
                             </Link>
                         )}
+                        <Link to="/about-us" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
+                            <FaUsers className="text-lg" />
+                            <span>About Us</span>
+                        </Link>
                         {user ? (
                             <button
                                 onClick={handleLogout}

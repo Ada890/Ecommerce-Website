@@ -1,4 +1,3 @@
-// src/redux/cartSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { doc, runTransaction } from 'firebase/firestore';
 import { fireDB } from '@/firebase/FirebaseConfig';

@@ -1,4 +1,3 @@
-import {ReactNode} from "react";
 import { IconType } from 'react-icons';
 import { FieldValue } from 'firebase/firestore';
 
@@ -10,9 +9,6 @@ export interface MyContextType {
     loadProducts: () => Promise<void>;
 }
 
-export interface MyStateProps {
-    children: ReactNode;
-}
 
 export interface Product {
     id?: string;
@@ -25,6 +21,8 @@ export interface Product {
     imageUrl: string[];
     time: FieldValue | string;
     date: string;
+    outOfStock: boolean;
+    comingSoon: boolean;
 }
 
 export interface Showcase {
@@ -71,6 +69,12 @@ export interface newUser {
     time: FieldValue;
     cart: string[];
     wishlist: string[];
+}
+
+export interface ProductStatusProps {
+    outOfStock: boolean;
+    comingSoon: boolean;
+    onToggle: (field: 'outOfStock' | 'comingSoon', value: boolean) => void;
 }
 
 export interface Order {
@@ -124,6 +128,27 @@ export interface Section {
     tag: string;
 }
 
-export interface LocationState {
-    product?: Product;
+
+
+export interface CoreValue {
+    id: string;
+    icon: IconType;
+    title: string;
+    description: string;
+    colorClass: string;
+}
+
+export interface TeamMember {
+    id: string;
+    name: string;
+    role: string;
+    imgUrl: string;
+}
+
+export interface TnCSection {
+    id: string;
+    title: string;
+    icon: IconType;
+    content: string[];
+    color: string;
 }

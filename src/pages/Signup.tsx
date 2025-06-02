@@ -157,9 +157,9 @@ const Signup: React.FC = () => {
                                 onClick={togglePasswordVisibility}
                             >
                                 {showPassword ? (
-                                    <FiEyeOff className="text-gray-600" size={22} />
+                                    <FiEyeOff className="text-gray-600" size={22}/>
                                 ) : (
-                                    <FiEye className="text-gray-600" size={22} />
+                                    <FiEye className="text-gray-600" size={22}/>
                                 )}
                             </span>
                         </div>
@@ -178,6 +178,13 @@ const Signup: React.FC = () => {
                             required
                         />
                     </div>
+
+                    <p className="text-xs text-gray-300 text-center mb-2">
+                        By signing up, you agree to our{' '}
+                        <Link to="/terms-and-conditions" className="text-blue-300 underline hover:text-blue-400">
+                            Terms & Conditions
+                        </Link>
+                    </p>
 
                     <button
                         type="submit"

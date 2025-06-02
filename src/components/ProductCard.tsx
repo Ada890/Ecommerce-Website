@@ -1,3 +1,4 @@
+// src/components/ProductCard.tsx
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { FaHeart, FaRegHeart, FaShoppingCart } from 'react-icons/fa';
@@ -19,23 +20,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     const { wishlist, toggleWishlist } = useWishlist(uid);
     const isWishlisted = product.id ? wishlist.includes(product.id) : false;
 
+    // Disable add-to-cart if outOfStock OR comingSoon
+    const isUnavailable = product.outOfStock || product.comingSoon;
+
     const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
-        e.preventDefault()
-        e.stopPropagation()
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (isUnavailable) {
+            // if disabled, do nothing
+            return;
+        }
 
         if (!product.id) {
-            return toast.error('Invalid product ID')
+            return toast.error('Invalid product ID');
         }
 
-        const payload = { productId: product.id, quantity: 1 }
         try {
-            await dispatch(addToCartAsync(payload)).unwrap()
-            toast.success('Product added to cart')
+            await dispatch(addToCartAsync({ productId: product.id, quantity: 1 })).unwrap();
+            toast.success('Product added to cart');
         } catch (err) {
-            toast.error((err as string) || 'Failed to add to cart')
+            toast.error((err as string) || 'Failed to add to cart');
         }
-    }
-
+    };
 
     const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -51,6 +58,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 mode === 'dark' ? 'bg-gray-800' : 'bg-white'
             }`}
         >
+            {/* ─────────────────────────────────────────────────────
+           Product Image Container
+      ───────────────────────────────────────────────────── */}
             <div className="flex-shrink-0 w-1/3 md:w-full h-24 md:h-48 overflow-hidden rounded-md bg-gray-200">
                 <img
                     src={product.imageUrl?.[0] || DummyProduct}
@@ -59,7 +69,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 />
             </div>
 
+            {/* ─────────────────────────────────────────────────────
+           Details + Actions
+      ───────────────────────────────────────────────────── */}
             <div className="ml-4 md:ml-0 mt-0 md:mt-4 flex-1 flex flex-col justify-between w-2/3 md:w-full">
+                {/* Title, Description, Tags */}
                 <div>
                     <h2
                         className={`text-lg font-semibold truncate ${
@@ -89,6 +103,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                     </div>
                 </div>
 
+                {/* Price + Wishlist / Cart Buttons */}
                 <div className="mt-3 flex items-center justify-between">
           <span
               className={`text-xl font-bold ${
@@ -107,12 +122,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                         </button>
                         <button
                             onClick={handleAddToCart}
-                            className="ml-2 p-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center"
+                            disabled={isUnavailable}
+                            className={`
+                ml-2 p-2 rounded-md flex items-center justify-center
+                ${
+                                isUnavailable
+                                    ? 'bg-gray-400 cursor-not-allowed'
+                                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            }
+              `}
                         >
                             <FaShoppingCart />
                         </button>
                     </div>
                 </div>
+
+                {/* ─────────────────────────────────────────────────────────
+             Conditional “Out of Stock” / “Coming Soon” Message
+        ───────────────────────────────────────────────────────── */}
+                {product.outOfStock && (
+                    <div className="mt-2 text-center w-full">
+                        <span className="text-red-500 font-semibold">Out of Stock</span>
+                    </div>
+                )}
+                {!product.outOfStock && product.comingSoon && (
+                    <div className="mt-2 text-center w-full">
+                        <span className="text-yellow-500 font-semibold">Coming Soon</span>
+                    </div>
+                )}
             </div>
         </Link>
     );

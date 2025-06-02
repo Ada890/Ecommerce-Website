@@ -15,7 +15,6 @@ const ProductInfo: React.FC = () => {
     const { mode } = useContext(MyContext);
     const { id } = useParams<{ id: string }>();
     const location = useLocation();
-    // cast location.state to our expected shape
     const { product } = (location.state as { product?: Product }) ?? {};
 
     const dispatch = useDispatch<AppDispatch>();
@@ -23,17 +22,7 @@ const ProductInfo: React.FC = () => {
     const { wishlist, toggleWishlist, loading: wishlistLoading } = useWishlist(uid);
     const isWishlisted = product?.id ? wishlist.includes(product.id) : false;
 
-    // image & UI state (always declared)
-    const images = product?.imageUrl?.length ? product.imageUrl : [DummyProduct];
-    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-    const colors = ['red', 'blue', 'green', 'yellow', 'black'];
-    const sizes = ['S', 'M', 'L', 'XL', '2XL'];
-    const [selectedColor, setSelectedColor] = useState(colors[0]);
-    const [selectedSize, setSelectedSize] = useState(sizes[1]);
-    const [quantity, setQuantity] = useState(1);
-    const [length, setLength] = useState(1);
-
-    // if product is missing or mismatched, show fallback
+    // If product is missing or mismatched, show fallback
     if (!product || product.id !== id) {
         return (
             <Layout>
@@ -47,10 +36,27 @@ const ProductInfo: React.FC = () => {
         );
     }
 
+    // Compute availability
+    const isUnavailable = product.outOfStock || product.comingSoon;
+
+    // Image & UI state
+    const images = product.imageUrl?.length ? product.imageUrl : [DummyProduct];
+    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+    const colors = ['red', 'blue', 'green', 'yellow', 'black'];
+    const sizes = ['S', 'M', 'L', 'XL', '2XL'];
+    const [selectedColor, setSelectedColor] = useState(colors[0]);
+    const [selectedSize, setSelectedSize] = useState(sizes[1]);
+    const [quantity, setQuantity] = useState(1);
+    const [length, setLength] = useState(1);
+
     const decreaseQuantity = () => setQuantity(q => Math.max(1, q - 1));
     const increaseQuantity = () => setQuantity(q => q + 1);
 
     const handleAddToCart = async () => {
+        if (isUnavailable) {
+            return;
+        }
+
         const productId = product.id!;
         const payload =
             product.category === 'Fabrics'
@@ -134,9 +140,7 @@ const ProductInfo: React.FC = () => {
 
                             {product.category === 'Fabrics' ? (
                                 <div className="mt-6 text-center">
-                                    <h2 className="text-md font-medium mb-2">
-                                        Length (m): {length.toFixed(2)}
-                                    </h2>
+                                    <h2 className="text-md font-medium mb-2">Length (m): {length.toFixed(2)}</h2>
                                     <input
                                         type="range"
                                         min="1"
@@ -145,6 +149,7 @@ const ProductInfo: React.FC = () => {
                                         value={length}
                                         onChange={e => setLength(parseFloat(e.target.value))}
                                         className="w-full max-w-lg mx-auto"
+                                        disabled={isUnavailable}
                                     />
                                     <p className="mt-1 text-sm">
                                         Price per meter: ₹ {perMeterPrice.toLocaleString('en-IN')}
@@ -166,6 +171,7 @@ const ProductInfo: React.FC = () => {
                                                             : 'border-gray-300 dark:border-gray-600'
                                                     }`}
                                                     style={{ backgroundColor: c }}
+                                                    disabled={isUnavailable}
                                                 />
                                             ))}
                                         </div>
@@ -183,6 +189,7 @@ const ProductInfo: React.FC = () => {
                                                             ? 'bg-blue-600 text-white'
                                                             : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100'
                                                     }`}
+                                                    disabled={isUnavailable}
                                                 >
                                                     {s}
                                                 </button>
@@ -196,8 +203,9 @@ const ProductInfo: React.FC = () => {
                                             <button
                                                 onClick={decreaseQuantity}
                                                 className="px-3 py-1 border rounded-l-md bg-white dark:bg-gray-800 dark:text-gray-200"
+                                                disabled={isUnavailable}
                                             >
-                                                -
+                                                –
                                             </button>
                                             <span className="px-4 py-1 border-t border-b bg-white dark:bg-gray-800 dark:text-gray-200">
                         {quantity}
@@ -205,6 +213,7 @@ const ProductInfo: React.FC = () => {
                                             <button
                                                 onClick={increaseQuantity}
                                                 className="px-3 py-1 border rounded-r-md bg-white dark:bg-gray-800 dark:text-gray-200"
+                                                disabled={isUnavailable}
                                             >
                                                 +
                                             </button>
@@ -221,11 +230,28 @@ const ProductInfo: React.FC = () => {
                             </p>
                             <button
                                 onClick={handleAddToCart}
-                                className="mt-4 sm:mt-0 w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center justify-center"
+                                disabled={isUnavailable}
+                                className={`mt-4 sm:mt-0 w-full sm:w-auto flex items-center justify-center px-4 py-2 rounded-md ${
+                                    isUnavailable
+                                        ? 'bg-gray-400 cursor-not-allowed text-gray-200'
+                                        : 'bg-blue-600 hover:bg-blue-700 text-white'
+                                }`}
                             >
                                 <FaShoppingCart className="mr-2" /> Add to Cart
                             </button>
                         </div>
+
+                        {/* Conditional “Out of Stock” / “Coming Soon” Message */}
+                        {product.outOfStock && (
+                            <div className="mt-4 text-center w-full">
+                                <span className="text-red-500 font-semibold">Out of Stock</span>
+                            </div>
+                        )}
+                        {!product.outOfStock && product.comingSoon && (
+                            <div className="mt-4 text-center w-full">
+                                <span className="text-yellow-500 font-semibold">Coming Soon</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
