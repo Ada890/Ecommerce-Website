@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, {useContext, useEffect} from 'react';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
 import { ProductCard } from '@components/ProductCard';
@@ -17,6 +17,12 @@ const WishList: React.FC = () => {
 
     // Destructure loading flag from the hook
     const { wishlist, loading } = useWishlist(uid);
+
+    useEffect(() => {
+        if (!uid) {
+            navigate('/login');
+        }
+    }, [uid, navigate]);
 
     // Show loader while wishlist is being fetched/filtered
     if (loading) {

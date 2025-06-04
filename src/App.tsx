@@ -27,6 +27,7 @@ import { fireDB } from '@/firebase/FirebaseConfig';
 import { setCart } from '@redux/cartSlice';
 import AboutUs from "@pages/AboutUs.tsx";
 import TermsAndConditions from "@pages/TermsAndConditions.tsx";
+import ScrollToTop from "@components/ScrollToTop.tsx";
 
 
 
@@ -49,6 +50,7 @@ const App: React.FC = () => {
     return (
         <MyState>
             <Router>
+                <ScrollToTop />
                 <Toaster position="top-center" reverseOrder={false} />
                 <Routes>
                     <Route path="/" element={<Home />} />

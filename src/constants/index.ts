@@ -1,4 +1,5 @@
-import {Product} from "@/types/type.ts";
+import {Product, Showcase} from "@/types/type.ts";
+
 
 
 export const initialProduct: Product = {
@@ -18,3 +19,18 @@ export const initialProduct: Product = {
     outOfStock: false,
     comingSoon: false,
 }
+
+
+// your data in Hero Section
+export const products: Showcase[] = [
+    { icon: '👕', label: 'Shirt', category: 'shirts' },
+    { icon: '👖', label: 'Pant',  category: 'pants'  },
+    { icon: '🧥', label: 'Kurta', category: 'kurtas' },
+    { icon: '👘', label: 'Dhoti', category: 'dhotis' },
+];
+export const fabrics: Showcase[] = [
+    { icon: '🧵', label: 'Khadi',  category: 'fabrics', subCategory: 'khadi'  },
+    { icon: '🪡', label: 'Lenin',  category: 'fabrics', subCategory: 'lenin'  },
+    { icon: '🧣', label: 'Silk',   category: 'fabrics', subCategory: 'silk'   },
+    { icon: '🧶', label: 'Cotton', category: 'fabrics', subCategory: 'cotton' },
+];

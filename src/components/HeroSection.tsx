@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MyContext from '@context/myContext.ts';
 import { Showcase } from '@/types/type.ts';
+import {products, fabrics} from "@constants/index.ts";
 
 const HeroSection: React.FC = () => {
     const { mode } = useContext(MyContext);
@@ -60,19 +61,6 @@ const HeroSection: React.FC = () => {
         ? 'border-gray-500 hover:border-gray-400 text-gray-200'
         : 'border-gray-300 hover:border-gray-200 text-gray-700';
 
-    // your data
-    const products: Showcase[] = [
-        { icon: '👕', label: 'Shirt', category: 'shirts' },
-        { icon: '👖', label: 'Pant',  category: 'pants'  },
-        { icon: '🧥', label: 'Kurta', category: 'kurtas' },
-        { icon: '👘', label: 'Dhoti', category: 'dhotis' },
-    ];
-    const fabrics: Showcase[] = [
-        { icon: '🧵', label: 'Khadi',  category: 'fabrics', subCategory: 'khadi'  },
-        { icon: '🪡', label: 'Lenin',  category: 'fabrics', subCategory: 'lenin'  },
-        { icon: '🧣', label: 'Silk',   category: 'fabrics', subCategory: 'silk'   },
-        { icon: '🧶', label: 'Cotton', category: 'fabrics', subCategory: 'cotton' },
-    ];
 
     const makeCard = (title: string, items: Showcase[]) => (
         <div className={`${cardBg} p-4 sm:p-6 rounded-lg`}>
@@ -118,9 +106,13 @@ const HeroSection: React.FC = () => {
                 >
                     Shop Now
                 </Link>
-                <button className={`bg-transparent border ${btnSecondary} px-4 py-2 rounded-md font-medium transition-colors text-sm`}>
-                    Learn more
-                </button>
+                <Link
+                    to="/about-us"
+                    className={`bg-transparent border ${btnSecondary} px-4 py-2 rounded-md font-medium transition-colors text-sm`}
+                >
+                    Learn More
+                </Link>
+
             </div>
         </div>
     );

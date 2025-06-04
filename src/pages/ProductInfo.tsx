@@ -22,6 +22,15 @@ const ProductInfo: React.FC = () => {
     const { wishlist, toggleWishlist, loading: wishlistLoading } = useWishlist(uid);
     const isWishlisted = product?.id ? wishlist.includes(product.id) : false;
 
+
+    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+    const colors = ['red', 'blue', 'green', 'yellow', 'black'];
+    const sizes = ['S', 'M', 'L', 'XL', '2XL'];
+    const [selectedColor, setSelectedColor] = useState(colors[0]);
+    const [selectedSize, setSelectedSize] = useState(sizes[1]);
+    const [quantity, setQuantity] = useState(1);
+    const [length, setLength] = useState(1);
+
     // If product is missing or mismatched, show fallback
     if (!product || product.id !== id) {
         return (
@@ -38,16 +47,8 @@ const ProductInfo: React.FC = () => {
 
     // Compute availability
     const isUnavailable = product.outOfStock || product.comingSoon;
-
     // Image & UI state
     const images = product.imageUrl?.length ? product.imageUrl : [DummyProduct];
-    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-    const colors = ['red', 'blue', 'green', 'yellow', 'black'];
-    const sizes = ['S', 'M', 'L', 'XL', '2XL'];
-    const [selectedColor, setSelectedColor] = useState(colors[0]);
-    const [selectedSize, setSelectedSize] = useState(sizes[1]);
-    const [quantity, setQuantity] = useState(1);
-    const [length, setLength] = useState(1);
 
     const decreaseQuantity = () => setQuantity(q => Math.max(1, q - 1));
     const increaseQuantity = () => setQuantity(q => q + 1);
