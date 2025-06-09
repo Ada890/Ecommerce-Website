@@ -32,6 +32,12 @@ export interface Showcase {
     subCategory?: string;
 }
 
+export interface ShowcaseCardProps {
+    title: string;
+    items: Showcase[];
+    previewCount?: number;
+}
+
 
 export interface ModalProps {
     isOpen: boolean;
