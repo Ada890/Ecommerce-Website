@@ -113,9 +113,10 @@ export interface TagInputProps {
 
 export interface ImageListInputProps {
     images: string[];
-    onAdd: (url: string) => void;
-    onRemove: (index: number) => void;
-    placeholder?: string;
+    onAdd: (downloadUrl: string) => void;
+    onRemove: (idx: number) => void;
+    folder?: string;
+    label?: string;
 }
 
 export interface CategorySelectorProps {
@@ -134,6 +135,10 @@ export interface Section {
     tag: string;
 }
 
+export interface EnrichedCartItem {
+    product: Product;
+    quantity: number;
+}
 
 
 export interface CoreValue {

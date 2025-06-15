@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FaSave } from 'react-icons/fa';
 import { Product, Category } from '@/types/type.ts';
@@ -11,8 +11,10 @@ import { ImageListInput } from '@components/admin/ImageListInput';
 import { CategorySelector } from '@components/admin/CategorySelector';
 import {initialProduct} from "../../constants";
 import {ProductStatusToggles} from "@components/admin/ProductStatusToggles.tsx";
+import MyContext from "@context/myContext.ts";
 
 const UpdateProduct: React.FC = () => {
+    const { loadProducts } = useContext(MyContext);
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
@@ -82,6 +84,7 @@ const UpdateProduct: React.FC = () => {
             const docRef = doc(fireDB, 'products', id!);
             await updateDoc(docRef, { ...product, time: serverTimestamp() });
             toast.success('Product updated successfully!', { id: toastId });
+            await loadProducts();
             navigate('/dashboard');
         } catch {
             toast.error('Failed to update product.', { id: toastId });

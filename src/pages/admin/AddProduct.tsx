@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect, useContext} from 'react';
 import { useNavigate } from 'react-router-dom';
 import {FaSave} from 'react-icons/fa';
 import { Product, Category } from '@/types/type.ts';
@@ -11,8 +11,10 @@ import {ImageListInput} from "@components/admin/ImageListInput";
 import {CategorySelector} from "@components/admin/CategorySelector";
 import {ProductStatusToggles} from "@components/admin/ProductStatusToggles.tsx";
 import {initialProduct} from "../../constants";
+import MyContext from "@context/myContext.ts";
 
 const AddProduct: React.FC = () => {
+    const { loadProducts } = useContext(MyContext);
     const navigate = useNavigate();
     const [categories, setCategories] = useState<Category[]>([]);
 
@@ -59,6 +61,7 @@ const AddProduct: React.FC = () => {
         try {
             await addDoc(collection(fireDB, 'products'), {...product, time: serverTimestamp()});
             toast.success('Product added!', { id });
+            await loadProducts();
             navigate('/dashboard');
         } catch {
             toast.error('Failed to add product', { id });
@@ -130,7 +133,13 @@ const AddProduct: React.FC = () => {
                     <ImageListInput
                         images={product.imageUrl}
                         onAdd={u => setProduct(prev => ({ ...prev, imageUrl: [...prev.imageUrl, u] }))}
-                        onRemove={i => setProduct(prev => ({ ...prev, imageUrl: prev.imageUrl.filter((_, idx) => idx !== i) }))}
+                        onRemove={idx =>
+                            setProduct(prev => ({
+                                ...prev,
+                                imageUrl: prev.imageUrl.filter((_, i) => i !== idx)
+                            }))
+                        }
+                        folder={`${product.category}/${product.subCategories?.[0] ?? ''}`}
                     />
 
                     <ProductStatusToggles

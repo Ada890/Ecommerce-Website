@@ -2,11 +2,12 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MyContext from '@context/myContext.ts';
 import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore';
-import { fireDB } from '@/firebase/FirebaseConfig.tsx';
+import { fireDB, storage } from '@/firebase/FirebaseConfig.tsx';
 import { User } from '@/types/type.ts';
 import toast from 'react-hot-toast';
 import { FiEdit, FiTrash2 } from 'react-icons/fi';
 import { DashboardTabProps } from '@/types/type.ts';
+import { ref, deleteObject } from "firebase/storage";
 
 const tabOptions = ['Products', 'Users', 'Orders'];
 
@@ -36,12 +37,28 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
 
     const handleDelete = async (id: string, title: string) => {
         if (!window.confirm(`Delete "${title}"?`)) return;
+
+        const prod = products.find(p => p.id === id);
+        if (prod?.imageUrl?.length) {
+            try {
+                await Promise.all(
+                    prod.imageUrl.map(url => {
+                        const path = decodeURIComponent(
+                            url.split('/o/')[1].split('?')[0]
+                        );
+                        const imageRef = ref(storage, path);
+                        return deleteObject(imageRef);
+                    })
+                );
+            } catch (err) {
+                console.error('Failed to delete some images:', err);
+                toast.error('Could not remove all images');
+            }
+        }
+
         await deleteDoc(doc(fireDB, 'products', id));
         toast.success('Deleted');
-
-        // re‑load products from context service
         await loadProducts();
-        // no need to call setTotalProducts here—your effect above will fire
     };
 
     return (

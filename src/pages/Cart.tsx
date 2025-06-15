@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import Layout from '@components/Layout';
 import Modal from '@components/Modal';
 import DummyProduct from '@assets/DummyProduct.png';
-
 import MyContext from '@context/myContext';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '@redux/store';
@@ -14,12 +13,8 @@ import {
     removeFromCartAsync,
 } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
-import type { Product } from '@/types/type';
+import type { EnrichedCartItem } from '@/types/type';
 
-interface EnrichedCartItem {
-    product: Product;
-    quantity: number;
-}
 
 const Cart: React.FC = () => {
     const { mode, products } = useContext(MyContext);
