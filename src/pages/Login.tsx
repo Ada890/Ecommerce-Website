@@ -32,7 +32,7 @@ const Login: React.FC = () => {
             {
                 loading: 'Logging in...',
                 success: 'Logged in successfully',
-                error: (err: any) => err.message || 'Login failed'
+                error: (err: any) => 'Invalid credentials',
             }
         ).then(async (userCredential) => {
             // console.log('Logged in:', userCredential.user);

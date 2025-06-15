@@ -127,8 +127,10 @@ const Navbar: React.FC = () => {
 
             {/* Mobile Sidebar */}
             <div
-                className={`fixed inset-0 bg-black bg-opacity-50 z-50 backdrop-blur-sm transition-opacity duration-300 ${
-                    isSidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                className={`fixed inset-0 z-50 transition-opacity duration-300 ${
+                    isSidebarOpen
+                        ? 'opacity-100 pointer-events-auto backdrop-blur-md bg-white/20'
+                        : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={toggleSidebar}
             >
@@ -139,30 +141,32 @@ const Navbar: React.FC = () => {
                     onClick={e => e.stopPropagation()}
                 >
                     <button className="absolute top-4 right-4 text-white text-2xl" onClick={toggleSidebar}>
-                        <FaTimes />
+                        <FaTimes/>
                     </button>
                     <div className="flex flex-col items-center mt-8">
-                        <FaUserCircle className="text-4xl mb-2" />
+                        <FaUserCircle className="text-4xl mb-2"/>
                         <h2 className="text-xl font-semibold">{user?.name ?? 'Guest'}</h2>
                         <p className="text-sm text-gray-400">{user?.email ?? ''}</p>
                     </div>
-                    <hr className="my-4 border-gray-700" />
+                    <hr className="my-4 border-gray-700"/>
                     <div className="flex flex-col space-y-3">
                         <Link to="/" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                            <FaHome className="text-lg" />
+                            <FaHome className="text-lg"/>
                             <span>Home</span>
                         </Link>
-                        <Link to="/allproducts" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                            <FaBoxOpen className="text-lg" />
+                        <Link to="/allproducts"
+                              className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
+                            <FaBoxOpen className="text-lg"/>
                             <span>All Products</span>
                         </Link>
                         <Link to="/orders" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                            <FaClipboardList className="text-lg" />
+                            <FaClipboardList className="text-lg"/>
                             <span>Orders</span>
                         </Link>
                         {user?.role === 'admin' && (
-                            <Link to="/dashboard" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                                <FaUserShield className="text-lg" />
+                            <Link to="/dashboard"
+                                  className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
+                                <FaUserShield className="text-lg"/>
                                 <span>Admin</span>
                             </Link>
                         )}
@@ -172,12 +176,13 @@ const Navbar: React.FC = () => {
                                 className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded"
                                 onClick={toggleSidebar}
                             >
-                                <SiWish  className="text-lg" />
+                                <SiWish className="text-lg"/>
                                 <span>Wishlist</span>
                             </Link>
                         )}
-                        <Link to="/about-us" className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
-                            <FaUsers className="text-lg" />
+                        <Link to="/about-us"
+                              className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded">
+                            <FaUsers className="text-lg"/>
                             <span>About Us</span>
                         </Link>
                         {user ? (
@@ -185,7 +190,7 @@ const Navbar: React.FC = () => {
                                 onClick={handleLogout}
                                 className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded text-left w-full"
                             >
-                                <FaSignOutAlt className="text-lg" />
+                                <FaSignOutAlt className="text-lg"/>
                                 <span>Logout</span>
                             </button>
                         ) : (
@@ -194,7 +199,7 @@ const Navbar: React.FC = () => {
                                 className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-700 rounded"
                                 onClick={toggleSidebar}
                             >
-                                <FaUserCircle className="text-lg" />
+                                <FaUserCircle className="text-lg"/>
                                 <span>Login</span>
                             </Link>
                         )}
