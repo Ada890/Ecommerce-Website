@@ -157,7 +157,13 @@ const UpdateProduct: React.FC = () => {
                     <ImageListInput
                         images={product.imageUrl}
                         onAdd={u => setProduct(prev => ({ ...prev, imageUrl: [...prev.imageUrl, u] }))}
-                        onRemove={i => setProduct(prev => ({ ...prev, imageUrl: prev.imageUrl.filter((_, idx) => idx !== i) }))}
+                        onRemove={idx =>
+                            setProduct(prev => ({
+                                ...prev,
+                                imageUrl: prev.imageUrl.filter((_, i) => i !== idx)
+                            }))
+                        }
+                        folder={`${product.category}/${product.subCategories?.[0] ?? ''}`}
                     />
 
                     <ProductStatusToggles
