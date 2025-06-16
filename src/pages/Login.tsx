@@ -6,12 +6,16 @@ import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
 import {auth, fireDB} from '@/firebase/FirebaseConfig.tsx';
 import { doc, getDoc } from 'firebase/firestore';
+import {setCart} from "@redux/cartSlice.tsx";
+import {useDispatch} from "react-redux";
+import type {AppDispatch} from "@redux/store.tsx";
 
 const Login: React.FC = () => {
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const navigate = useNavigate();
+    const dispatch = useDispatch<AppDispatch>();
 
     useEffect(() => {
         const user = localStorage.getItem('user');
@@ -35,10 +39,11 @@ const Login: React.FC = () => {
                 error: (err: any) => 'Invalid credentials',
             }
         ).then(async (userCredential) => {
-            // console.log('Logged in:', userCredential.user);
-
             const userDocRef = doc(fireDB, "users", userCredential.user.uid);
             const userSnap = await getDoc(userDocRef);
+            const serverCart = userSnap.exists() && Array.isArray(userSnap.data().cart)
+                ? userSnap.data().cart : [];
+            dispatch(setCart(serverCart));
             const role = userSnap.exists() && userSnap.data().role ? userSnap.data().role : 'user';
             const persistedMode = localStorage.getItem('mode') ?? 'light';
 
