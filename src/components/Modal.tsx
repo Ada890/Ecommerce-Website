@@ -1,65 +1,78 @@
 import React, { useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
-import {ModalProps} from "@/types/type";
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import type { ModalProps } from '@/types/type';
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, mode }) => {
+declare global {
+    interface Window { Razorpay: any }
+}
+
+const Modal: React.FC<ModalProps> = ({ isOpen, onClose, mode, amount }) => {
+    const [name,    setName]    = useState('');
+    const [address,setAddress] = useState('');
+    const [pincode,setPincode] = useState('');
+    const [mobile, setMobile]  = useState('');
+    const [errors, setErrors]  = useState({ name:'', address:'', pincode:'', mobile:'' });
+    const [loading, setLoading]= useState(false);
+
     if (!isOpen) return null;
+    const cardClass    = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
+    const inputClass   = mode === 'dark' ? 'bg-gray-700 text-white border-gray-600' : 'bg-gray-100 text-gray-900 border-gray-300';
+    const buttonClass  = mode === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white rounded-2xl' : 'bg-blue-500 hover:bg-blue-600 text-white rounded-2xl';
 
-    const cardClass =
-        mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
-    const inputClass =
-        mode === 'dark'
-            ? 'bg-gray-700 text-white border-gray-600'
-            : 'bg-gray-100 text-gray-900 border-gray-300';
-    const buttonClass =
-        mode === 'dark'
-            ? 'bg-blue-600 hover:bg-blue-700 text-white rounded-2xl'
-            : 'bg-blue-500 hover:bg-blue-600 text-white rounded-2xl';
 
-    const [name, setName] = useState('');
-    const [address, setAddress] = useState('');
-    const [pincode, setPincode] = useState('');
-    const [mobile, setMobile] = useState('');
+    const validateName    = (v: string) => /^[A-Za-z ]+$/.test(v);
+    const validatePincode = (v: string) => /^[0-9]{6}$/.test(v);
+    const validateMobile  = (v: string) => /^\+?[0-9]{10,12}$/.test(v);
 
-    const [errors, setErrors] = useState({
-        name: '',
-        address: '',
-        pincode: '',
-        mobile: '',
-    });
+    const handleOrderNow = async () => {
+        // 1. run front‑end validation
+        const errs = { name:'', address:'', pincode:'', mobile:'' };
+        if (!name.trim())    errs.name    = 'Name is required';
+        else if (!validateName(name)) errs.name = 'Only letters & spaces';
+        if (!address.trim()) errs.address = 'Address is required';
+        if (!pincode.trim()) errs.pincode = 'Pincode is required';
+        else if (!validatePincode(pincode)) errs.pincode = 'Must be exactly 6 digits';
+        if (!mobile.trim())  errs.mobile  = 'Mobile is required';
+        else if (!validateMobile(mobile)) errs.mobile = 'Must be 10–12 digits, may include +';
+        setErrors(errs);
 
-    const validateName = (value: string) => /^[A-Za-z ]+$/.test(value);
-    const validatePincode = (value: string) => /^[0-9]{6}$/.test(value);
-    const validateMobile = (value: string) =>
-        /^\+?[0-9]{10,12}$/.test(value);
+        // 2. if any errors, bail out
+        if (Object.values(errs).some(e => e)) return;
 
-    const handleOrderNow = () => {
-        let newErrors = { name: '', address: '', pincode: '', mobile: '' };
+        // 3. call your cloud function to create a Razorpay order
+        setLoading(true);
+        try {
+            const functions = getFunctions();
+            const fn = httpsCallable<{ amount: number }, { orderId: string; amount: number; currency: string }>(
+                functions,
+                'createRazorpayOrder'
+            );
+            const { data } = await fn({ amount });
 
-        if (!name.trim()) newErrors.name = 'Name is required';
-        else if (!validateName(name))
-            newErrors.name = 'Only letters and spaces allowed';
-
-        if (!address.trim()) newErrors.address = 'Address is required';
-
-        if (!pincode.trim()) newErrors.pincode = 'Pincode is required';
-        else if (!validatePincode(pincode))
-            newErrors.pincode = 'Must be exactly 6 digits';
-
-        if (!mobile.trim()) newErrors.mobile = 'Mobile number is required';
-        else if (!validateMobile(mobile))
-            newErrors.mobile = 'Must be 10-12 digits and can include +';
-
-        setErrors(newErrors);
-
-        if (
-            !newErrors.name &&
-            !newErrors.address &&
-            !newErrors.pincode &&
-            !newErrors.mobile
-        ) {
-            alert('Order placed successfully!');
-            onClose();
+            // 4. configure and open Razorpay checkout
+            const options = {
+                key: import.meta.env.VITE_RAZORPAY_KEY_ID!,
+                amount: data.amount,
+                currency: data.currency,
+                name: 'Your Shop Name',
+                description: 'Order Payment',
+                order_id: data.orderId,
+                handler: (resp: any) => {
+                    console.log('Payment success:', resp);
+                    onClose();
+                },
+                modal: { ondismiss: () => console.log('Checkout closed') },
+                prefill: { name, contact: mobile },
+                theme: { color: '#3399cc' }
+            };
+            const rzp = new window.Razorpay(options);
+            rzp.open();
+        } catch (err: any) {
+            console.error('Payment init failed:', err);
+            alert(err.message || 'Could not start payment');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -67,73 +80,55 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, mode }) => {
         <div className="fixed inset-0 flex items-center justify-center bg-transparent backdrop-blur-md">
             <div className="relative w-full max-w-md px-4">
                 <div className={`relative p-6 rounded-lg shadow-lg ${cardClass} border border-gray-300`}>
-                    {/* Close Icon at the Modal Boundary */}
-                    <button
-                        onClick={onClose}
-                        className="absolute -top-3 -right-3 bg-gray-300 p-1 rounded-full hover:bg-gray-400"
-                    >
+                    <button onClick={onClose} className="absolute -top-3 -right-3 bg-gray-300 p-1 rounded-full hover:bg-gray-400">
                         <AiOutlineClose size={14} className="text-gray-800" />
                     </button>
 
-                    <h2 className="text-xl font-bold mb-4 text-center">
-                        Enter Shipping Details
-                    </h2>
+                    <h2 className="text-xl font-bold mb-4 text-center">Enter Shipping Details</h2>
 
-                    {/* Name Input */}
-                    <label className="block text-sm mb-1">Enter the Name:</label>
+                    {/* Name */}
+                    <label className="block text-sm mb-1">Name</label>
                     <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        type="text" value={name} onChange={e => setName(e.target.value)}
                         className={`w-full p-2 mb-1 border rounded ${inputClass}`}
                         placeholder="Your Name"
                     />
                     {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
 
-                    {/* Address Input */}
-                    <label className="block text-sm mt-3 mb-1">Enter Full Address:</label>
+                    {/* Address */}
+                    <label className="block text-sm mt-3 mb-1">Address</label>
                     <textarea
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
+                        value={address} onChange={e => setAddress(e.target.value)}
                         className={`w-full p-2 mb-1 border rounded ${inputClass}`}
                         placeholder="Your Address"
                     />
-                    {errors.address && (
-                        <p className="text-red-500 text-sm">{errors.address}</p>
-                    )}
+                    {errors.address && <p className="text-red-500 text-sm">{errors.address}</p>}
 
-                    {/* Pincode Input */}
-                    <label className="block text-sm mt-3 mb-1">Enter Pincode:</label>
+                    {/* Pincode */}
+                    <label className="block text-sm mt-3 mb-1">Pincode</label>
                     <input
-                        type="text"
-                        value={pincode}
-                        onChange={(e) => setPincode(e.target.value)}
+                        type="text" value={pincode} onChange={e => setPincode(e.target.value)}
                         className={`w-full p-2 mb-1 border rounded ${inputClass}`}
                         placeholder="6-digit Pincode"
                     />
-                    {errors.pincode && (
-                        <p className="text-red-500 text-sm">{errors.pincode}</p>
-                    )}
+                    {errors.pincode && <p className="text-red-500 text-sm">{errors.pincode}</p>}
 
-                    {/* Mobile Number Input */}
-                    <label className="block text-sm mt-3 mb-1">Enter Mobile Number:</label>
+                    {/* Mobile */}
+                    <label className="block text-sm mt-3 mb-1">Mobile</label>
                     <input
-                        type="text"
-                        value={mobile}
-                        onChange={(e) => setMobile(e.target.value)}
+                        type="text" value={mobile} onChange={e => setMobile(e.target.value)}
                         className={`w-full p-2 mb-1 border rounded ${inputClass}`}
                         placeholder="+91XXXXXXXXXX"
                     />
-                    {errors.mobile && (
-                        <p className="text-red-500 text-sm">{errors.mobile}</p>
-                    )}
+                    {errors.mobile && <p className="text-red-500 text-sm">{errors.mobile}</p>}
 
-                    {/* Order Button */}
+                    {/* Order / Pay button */}
                     <button
                         onClick={handleOrderNow}
+                        disabled={loading}
                         className={`w-full mt-4 py-2 text-lg font-semibold ${buttonClass}`}
                     >
-                        Order Now
+                        {loading ? 'Processing…' : 'Proceed to Pay'}
                     </button>
                 </div>
             </div>

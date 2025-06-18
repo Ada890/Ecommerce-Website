@@ -43,6 +43,7 @@ export interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     mode: string;
+    amount: number;
 }
 
 export interface TestimonialItem {

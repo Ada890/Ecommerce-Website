@@ -198,7 +198,12 @@ const Cart: React.FC = () => {
                 </div>
             </div>
 
-            <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} mode={mode} />
+            <Modal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                mode={mode}
+                amount={Math.round(total)}
+            />
         </Layout>
     );
 };
