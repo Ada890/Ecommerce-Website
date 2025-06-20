@@ -16,7 +16,7 @@ export const ProductList: React.FC = () => {
     }
 
     return (
-        <div className="space-y-3">
+        <div className="space-y-1">
             {sections.map(sec => {
                 const filtered = products.filter(p => p.tags.includes(sec.tag));
                 if (!filtered.length) return null;

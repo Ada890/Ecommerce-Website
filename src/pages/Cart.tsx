@@ -15,7 +15,6 @@ import {
 import toast from 'react-hot-toast';
 import type { EnrichedCartItem } from '@/types/type';
 
-
 const Cart: React.FC = () => {
     const { mode, products } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
@@ -51,10 +50,10 @@ const Cart: React.FC = () => {
     }
 
     // Theme-based classes
-    const cardClass = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
+    const cardClass     = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
     const buttonBgClass = mode === 'dark' ? 'bg-gray-800' : 'bg-white';
     const buttonTextClass = mode === 'dark' ? 'text-white' : 'text-gray-900';
-    const iconClass = mode === 'dark' ? 'text-gray-300 hover:text-red-500' : 'text-gray-500 hover:text-red-500';
+    const iconClass     = mode === 'dark' ? 'text-gray-300 hover:text-red-500' : 'text-gray-500 hover:text-red-500';
 
     // Handlers
     const handleIncrease = async (id: string) => {
@@ -86,9 +85,9 @@ const Cart: React.FC = () => {
         (sum, item) => sum + item.product.price * item.quantity,
         0
     );
-    const tax = originalPrice * 0.1;
+    const tax      = originalPrice * 0.1;
     const discount = originalPrice * 0.05;
-    const total = originalPrice + tax - discount;
+    const total    = originalPrice + tax - discount;
 
     return (
         <Layout>
@@ -98,13 +97,19 @@ const Cart: React.FC = () => {
                     <div className="w-full md:w-2/3 space-y-4">
                         {enrichedItems.map(item => {
                             const { product, quantity } = item;
-                            const pid = product.id!;
+                            const pid     = product.id!;
                             const imageUrl = product.imageUrl?.[0] || DummyProduct;
                             const isFabric = product.category === 'Fabrics';
 
                             return (
-                                <div key={pid} className={`relative flex items-center p-4 rounded-lg shadow ${cardClass}`}>
-                                    <button onClick={() => handleRemove(pid)} className={`absolute top-2 right-2 ${iconClass}`}>
+                                <div
+                                    key={pid}
+                                    className={`relative flex items-center p-4 rounded-lg shadow ${cardClass}`}
+                                >
+                                    <button
+                                        onClick={() => handleRemove(pid)}
+                                        className={`absolute top-2 right-2 ${iconClass}`}
+                                    >
                                         <FaRegTrashAlt />
                                     </button>
 
@@ -142,7 +147,9 @@ const Cart: React.FC = () => {
                                                     >
                                                         –
                                                     </button>
-                                                    <span className={`px-3 py-1 border-t border-b ${buttonBgClass} ${buttonTextClass}`}>
+                                                    <span
+                                                        className={`px-3 py-1 border-t border-b ${buttonBgClass} ${buttonTextClass}`}
+                                                    >
                             {quantity}
                           </span>
                                                     <button
@@ -203,6 +210,8 @@ const Cart: React.FC = () => {
                 onClose={() => setIsModalOpen(false)}
                 mode={mode}
                 amount={Math.round(total)}
+                cartSnapshot={enrichedItems.map(i => ({ productId: i.product.id!, quantity: i.quantity }))}
+                cartTotalItems={enrichedItems.reduce((sum, i) => sum + i.quantity, 0)}
             />
         </Layout>
     );

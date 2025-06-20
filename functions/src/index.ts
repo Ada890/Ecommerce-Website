@@ -3,16 +3,31 @@ import * as functions from 'firebase-functions/v1';
 import Razorpay from 'razorpay';
 import { CallableContext } from 'firebase-functions/v1/https';
 
-// Initialize Firebase Admin
 admin.initializeApp();
 
-// Define types for request/response
-type CreateOrderRequest = { amount: number };
+// Define request/response types
+type CartItem = {
+    productId: string;
+    quantity: number;
+};
+
+type CreateOrderRequest = {
+    amount: number;
+    userId: string;
+    cartTotalItems: number;
+    cartSnapshot: CartItem[];
+};
+
 type CreateOrderResponse = {
     success: boolean;
     orderId: string;
-    amount: number | string;
+    receipt: string;
+    amount: number;
     currency: string;
+    status: string;
+    attempts: number;
+    notes: Record<string, string>;
+    createdAt: number;
 };
 
 export const createRazorpayOrder = functions.https.onCall(
@@ -21,34 +36,39 @@ export const createRazorpayOrder = functions.https.onCall(
         context: CallableContext
     ): Promise<CreateOrderResponse> => {
         try {
-            // Load Razorpay credentials from environment config
             const config = functions.config().razorpay;
-            console.log('🔥 Loaded config:', JSON.stringify(config));
-
             const { key_id, key_secret } = config;
+
             if (!key_id || !key_secret) {
                 throw new Error('Missing Razorpay credentials in functions.config()');
             }
 
-            // Initialize Razorpay client
             const razorpay = new Razorpay({ key_id, key_secret });
             const amountInPaise = data.amount * 100;
 
-            // Create the order
             const order = await razorpay.orders.create({
                 amount: amountInPaise,
                 currency: 'INR',
-                receipt: `rcpt_${Date.now()}`,
+                receipt: `order_${Date.now()}`,
+                notes: {
+                    userId: data.userId,
+                    cartTotalItems: String(data.cartTotalItems),
+                    cartSnapshot: JSON.stringify(data.cartSnapshot),
+                },
             });
 
             return {
                 success: true,
                 orderId: order.id,
-                amount: order.amount,
+                receipt: order.receipt ?? '',
+                amount: typeof order.amount === 'string' ? parseInt(order.amount) : order.amount,
                 currency: order.currency,
+                status: order.status,
+                attempts: order.attempts,
+                notes: sanitizeNotes(order.notes),
+                createdAt: Number(order.created_at),
             };
         } catch (error: any) {
-            // Detailed error logging
             console.error('💥 Razorpay create order failed:', {
                 message: error.message,
                 statusCode: error.statusCode,
@@ -56,12 +76,19 @@ export const createRazorpayOrder = functions.https.onCall(
                 stack: error.stack,
             });
 
-            // Surface specific error message back to client (avoid leaking secrets)
-            const clientMessage = error.description || error.message || 'Unable to create Razorpay order';
             throw new functions.https.HttpsError(
                 'internal',
-                `Unable to create Razorpay order: ${clientMessage}`
+                `Unable to create Razorpay order: ${error.description || error.message}`
             );
         }
     }
 );
+
+function sanitizeNotes(notes: Record<string, any> = {}): Record<string, string> {
+    const sanitized: Record<string, string> = {};
+    for (const [key, value] of Object.entries(notes)) {
+        sanitized[key] = value != null ? String(value) : '';
+    }
+    return sanitized;
+}
+

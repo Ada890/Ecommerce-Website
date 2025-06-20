@@ -5,7 +5,7 @@ import {
     Route,
     Routes,
 } from "react-router-dom";
-import Orders from "@components/Orders.tsx";
+import Orders from "@pages/Orders.tsx";
 import Cart from "@pages/Cart.tsx";
 import NoPage from "@pages/NoPage.tsx";
 import MyState from "@context/MyState.tsx";

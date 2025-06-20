@@ -1,12 +1,12 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa';
+import {FaEnvelope, FaPhone, FaMapMarkerAlt, FaDev} from 'react-icons/fa';
 import logo from '@assets/logo.png';
 import MyContext from '@context/myContext.ts';
 import {
     STORE_NAME,
     SUPPORT,
-    quickLinks,
+    quickLinks, DEVELOPER,
 } from '../constants/constants.ts';
 
 const Footer: React.FC = () => {
@@ -52,6 +52,13 @@ const Footer: React.FC = () => {
                                        className="flex items-center space-x-2 hover:text-blue-600">
                                         <FaMapMarkerAlt/>
                                         <span>{SUPPORT.address}</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href={DEVELOPER.portfolio} target="_blank" rel="noopener noreferrer"
+                                       className="flex items-center space-x-2 hover:text-blue-600">
+                                        <FaDev/>
+                                        <span>{DEVELOPER.name}</span>
                                     </a>
                                 </li>
                             </ul>

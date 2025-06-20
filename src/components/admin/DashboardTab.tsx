@@ -3,28 +3,29 @@ import { useNavigate } from 'react-router-dom';
 import MyContext from '@context/myContext.ts';
 import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore';
 import { fireDB, storage } from '@/firebase/FirebaseConfig.tsx';
-import { User } from '@/types/type.ts';
+import { User, Order } from '@/types/type.ts';
 import toast from 'react-hot-toast';
 import { FiEdit, FiTrash2 } from 'react-icons/fi';
 import { DashboardTabProps } from '@/types/type.ts';
-import { ref, deleteObject } from "firebase/storage";
+import { ref, deleteObject } from 'firebase/storage';
+import OrderDetailsModal from '@components/OrderDetailsModal';
 
 const tabOptions = ['Products', 'Users', 'Orders'];
 
 const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalUsers }) => {
     const { mode, products, loadProducts } = useContext(MyContext);
     const [users, setUsers] = useState<User[]>([]);
+    const [orders, setOrders] = useState<(Order & { id: string })[]>([]);
     const [activeTab, setActiveTab] = useState<string>('Products');
+    const [selectedOrder, setSelectedOrder] = useState<Order & { id: string } | null>(null);
     const navigate = useNavigate();
 
     const textClass = mode === 'dark' ? 'text-white' : 'text-gray-900';
 
-    // whenever context.products changes, update the dashboard totals
     useEffect(() => {
         setTotalProducts(products.length);
     }, [products, setTotalProducts]);
 
-    // fetch users once
     useEffect(() => {
         (async () => {
             const userSnap = await getDocs(collection(fireDB, 'users'));
@@ -35,19 +36,25 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
         })();
     }, [setTotalUsers]);
 
+    useEffect(() => {
+        if (activeTab !== 'Orders') return;
+        (async () => {
+            const orderSnap = await getDocs(collection(fireDB, 'orders'));
+            const list: (Order & { id: string })[] = [];
+            orderSnap.forEach(d => list.push({ id: d.id, ...(d.data() as Order) }));
+            setOrders(list);
+        })();
+    }, [activeTab]);
+
     const handleDelete = async (id: string, title: string) => {
         if (!window.confirm(`Delete "${title}"?`)) return;
-
         const prod = products.find(p => p.id === id);
         if (prod?.imageUrl?.length) {
             try {
                 await Promise.all(
                     prod.imageUrl.map(url => {
-                        const path = decodeURIComponent(
-                            url.split('/o/')[1].split('?')[0]
-                        );
-                        const imageRef = ref(storage, path);
-                        return deleteObject(imageRef);
+                        const path = decodeURIComponent(url.split('/o/')[1].split('?')[0]);
+                        return deleteObject(ref(storage, path));
                     })
                 );
             } catch (err) {
@@ -55,7 +62,6 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                 toast.error('Could not remove all images');
             }
         }
-
         await deleteDoc(doc(fireDB, 'products', id));
         toast.success('Deleted');
         await loadProducts();
@@ -96,9 +102,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                             {products.map(p => (
                                 <tr
                                     key={p.id}
-                                    onClick={() =>
-                                        navigate(`/productInfo/${p.id}`, { state: { product: p } })
-                                    }
+                                    onClick={() => navigate(`/productInfo/${p.id}`, { state: { product: p } })}
                                     className="hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
                                 >
                                     <td className="py-2">{p.id}</td>
@@ -158,11 +162,48 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                 )}
 
                 {activeTab === 'Orders' && (
-                    <div className="text-center text-gray-400 text-sm sm:text-base">
-                        Coming Soon: Orders Table
+                    <div className="overflow-x-auto">
+                        <table className={`min-w-[600px] w-full align-middle ${textClass}`}>
+                            <thead>
+                            <tr className="border-b">
+                                <th className="py-2">ID</th>
+                                <th className="py-2">Name</th>
+                                <th className="py-2">Amount</th>
+                                <th className="py-2">Status</th>
+                                <th className="py-2">Payment ID</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {orders.map(o => (
+                                <tr
+                                    key={o.id}
+                                    className="hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                                    onClick={() => setSelectedOrder(o)}
+                                >
+                                    <td className="py-2 text-center">{o.id}</td>
+                                    <td className="py-2 text-center">{o.name || '—'}</td>
+                                    <td className="py-2 text-center">
+                                        ₹{(o.razorpayOrder.amount / 100).toLocaleString('en-IN')}
+                                    </td>
+                                    <td className="py-2 text-center">
+                                        {o.razorpayOrder.status.toUpperCase()}
+                                    </td>
+                                    <td className="py-2 text-center">
+                                        {o.paymentInfo.paymentId
+                                            ? o.paymentInfo.paymentId
+                                            : 'N/A'}
+                                    </td>
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
                     </div>
                 )}
             </div>
+
+            {selectedOrder && (
+                <OrderDetailsModal order={selectedOrder} onClose={() => setSelectedOrder(null)}/>
+            )}
         </div>
     );
 };

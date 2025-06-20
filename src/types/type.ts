@@ -41,9 +41,11 @@ export interface ShowcaseCardProps {
 
 export interface ModalProps {
     isOpen: boolean;
-    onClose: () => void;
+    onClose(): void;
     mode: string;
     amount: number;
+    cartTotalItems: number;
+    cartSnapshot: { productId: string; quantity: number }[];
 }
 
 export interface TestimonialItem {
@@ -82,13 +84,6 @@ export interface ProductStatusProps {
     outOfStock: boolean;
     comingSoon: boolean;
     onToggle: (field: 'outOfStock' | 'comingSoon', value: boolean) => void;
-}
-
-export interface Order {
-    id: number;
-    user: string;
-    total: number;
-    date: string;
 }
 
 export interface ProtectedRouteProps {
@@ -163,4 +158,56 @@ export interface TnCSection {
     icon: IconType;
     content: string[];
     color: string;
+}
+
+export type CreateOrderResponse = {
+    orderId: string;
+    receipt: string;
+    amount: number;
+    currency: string;
+    status: string;
+    attempts: number;
+    notes: Record<string, string>;
+    createdAt: number;
+};
+
+
+export type Order = {
+    userId: string;
+    name: string;
+    address: string;
+    pincode: string;
+    mobile: string;
+    cartSnapshot: string;
+    cartTotalItems: number;
+    razorpayOrder: {
+        orderId: string;
+        receipt: string;
+        amount: number;
+        currency: string;
+        status: string;
+        attempts: number;
+        notes: Record<string, string>;
+        createdAt: number;
+    };
+    paymentInfo: {
+        paymentId: string;
+        signature: string;
+    };
+    placedAt: { seconds: number; nanoseconds: number };
+};
+
+export type OrderDetailsModalProps = {
+    order: Order;
+    onClose(): void;
+};
+
+export type OrderWithId = Order & { id: string };
+
+export interface StoredUser {
+    uid: string;
+    email?: string;
+    name?: string;
+    role?: string;
+    mode?: 'light' | 'dark';
 }

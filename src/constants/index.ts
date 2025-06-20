@@ -25,7 +25,7 @@ export const initialProduct: Product = {
 export const products: Showcase[] = [
     { icon: '👕', label: 'Shirt', category: 'shirts' },
     { icon: '👖', label: 'Pant',  category: 'pants'  },
-    { icon: '🧥', label: 'Kurta', category: 'kurtas' },
+    { icon: '🧥', label: 'Kurta', category: 'kurta' },
     { icon: '👘', label: 'Dhoti', category: 'dhotis' },
     { icon: '👳‍♂️', label: 'Lungi', category: 'lungi'},
     { icon: '⬜', label: 'Towel', category: 'towel'},

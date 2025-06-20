@@ -36,6 +36,11 @@ export const SUPPORT = {
 };
 
 
+export const DEVELOPER = {
+    name: 'Dev',
+    portfolio: 'https://adarsh-dino.netlify.app/'
+}
+
 export const sections: Section[] = [
     { title: 'Top Collection', tag: 'top-collection' },
     { title: 'Shirts', tag: 'shirt' },
