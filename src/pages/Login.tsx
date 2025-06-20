@@ -36,7 +36,7 @@ const Login: React.FC = () => {
             {
                 loading: 'Logging in...',
                 success: 'Logged in successfully',
-                error: (err: any) => 'Invalid credentials',
+                error: () => 'Invalid credentials',
             }
         ).then(async (userCredential) => {
             const userDocRef = doc(fireDB, "users", userCredential.user.uid);

@@ -204,6 +204,24 @@ export type OrderDetailsModalProps = {
 
 export type OrderWithId = Order & { id: string };
 
+interface RazorpayError {
+    code: string;
+    description: string;
+    source: string;
+    step: string;
+    reason: string;
+    metadata: Record<string, any>;
+}
+
+export interface PaymentFailedPayload {
+    error: RazorpayError;
+}
+
+
+export interface PaymentFailedPayload {
+    error: RazorpayError;
+}
+
 export interface StoredUser {
     uid: string;
     email?: string;

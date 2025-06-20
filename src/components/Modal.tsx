@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AiOutlineClose } from 'react-icons/ai';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import type { ModalProps } from '@/types/type';
+import type {ModalProps, PaymentFailedPayload} from '@/types/type';
 import { doc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -128,7 +128,7 @@ const Modal: React.FC<ModalProps> = ({
 
             const rzp = new window.Razorpay(options);
 
-            rzp.on('payment.failed', async (failure) => {
+            rzp.on('payment.failed', async (failure: PaymentFailedPayload) => {
                 const failRecord = {
                     razorpayOrder: {
                         ...data,
