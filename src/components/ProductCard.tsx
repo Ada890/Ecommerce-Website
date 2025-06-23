@@ -1,4 +1,3 @@
-// src/components/ProductCard.tsx
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { FaHeart, FaRegHeart, FaShoppingCart } from 'react-icons/fa';
@@ -28,7 +27,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         e.stopPropagation();
 
         if (isUnavailable) {
-            // if disabled, do nothing
             return;
         }
 
@@ -58,20 +56,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 mode === 'dark' ? 'bg-gray-800' : 'bg-white'
             }`}
         >
-            {/* ─────────────────────────────────────────────────────
-           Product Image Container
-      ───────────────────────────────────────────────────── */}
-            <div className="flex-shrink-0 w-1/3 md:w-full h-24 md:h-48 overflow-hidden rounded-md bg-gray-200">
+            {/* Product Image Container */}
+            <div className="flex-shrink-0 w-1/3 md:w-full aspect-square overflow-hidden rounded-md bg-gray-200">
                 <img
                     src={product.imageUrl?.[0] || DummyProduct}
                     alt={product.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain object-center bg-gray-100"
                 />
             </div>
 
-            {/* ─────────────────────────────────────────────────────
-           Details + Actions
-      ───────────────────────────────────────────────────── */}
+            {/* Details + Actions */}
             <div className="ml-4 md:ml-0 mt-0 md:mt-4 flex-1 flex flex-col justify-between w-2/3 md:w-full">
                 {/* Title, Description, Tags */}
                 <div>
@@ -137,9 +131,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                     </div>
                 </div>
 
-                {/* ─────────────────────────────────────────────────────────
-             Conditional “Out of Stock” / “Coming Soon” Message
-        ───────────────────────────────────────────────────────── */}
+                {/* Conditional “Out of Stock” / “Coming Soon” Message*/}
                 {product.outOfStock && (
                     <div className="mt-2 text-center w-full">
                         <span className="text-red-500 font-semibold">Out of Stock</span>

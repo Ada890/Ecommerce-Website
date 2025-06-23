@@ -229,3 +229,8 @@ export interface StoredUser {
     role?: string;
     mode?: 'light' | 'dark';
 }
+
+export interface OptionSet {
+    colors: string[];
+    sizes: string[];
+}
