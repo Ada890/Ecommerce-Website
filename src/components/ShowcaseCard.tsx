@@ -13,9 +13,6 @@ const ShowcaseCard: React.FC<ShowcaseCardProps> = ({ title, items, previewCount 
 
     const bgCard = mode === 'dark' ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-900';
     const innerBg = mode === 'dark' ? 'bg-gray-700' : 'bg-gray-100';
-    const btnLink = mode === 'dark'
-        ? 'text-blue-400 hover:text-blue-300'
-        : 'text-blue-600 hover:text-blue-500';
 
     const modal = (
         <div className="fixed inset-0 z-50 bg-black/25 backdrop-blur-sm">
@@ -86,15 +83,24 @@ const ShowcaseCard: React.FC<ShowcaseCardProps> = ({ title, items, previewCount 
                 <div className="mt-3 text-right">
                     <button
                         onClick={() => setIsOpen(true)}
-                        className={`text-sm font-medium ${btnLink}`}
+                        className={`
+                        text-sm font-medium text-white
+                        bg-indigo-600
+                        px-4 py-2 rounded-lg
+                        focus:outline-none focus:ring-4 focus:ring-indigo-300
+                        transition-colors duration-200
+                        hover:bg-indigo-700
+                        animate-blink`}
                     >
                         View all &rarr;
                     </button>
+
+
                 </div>
 
                 {isOpen && createPortal(modal, document.body)}
             </div>
             );
-            };
+};
 
-            export default ShowcaseCard;
+export default ShowcaseCard;
