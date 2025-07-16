@@ -49,7 +49,7 @@ const ShowcaseCard: React.FC<ShowcaseCardProps> = ({ title, items, previewCount 
                                         className={`flex flex-col items-center p-3 rounded-lg transition-shadow hover:shadow-lg ${innerBg}`}
                                     >
                                         <span className="text-2xl sm:text-3xl">{item.icon}</span>
-                                        <p className="mt-1 text-sm">{item.label}</p>
+                                        <p className="mt-1 text-sm text-center">{item.label}</p>
                                     </Link>
                                 );
                             })}

@@ -12,7 +12,7 @@ import OrderDetailsModal from '@components/OrderDetailsModal';
 
 const tabOptions = ['Products', 'Users', 'Orders'];
 
-const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalUsers }) => {
+const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalUsers, setTotalSales }) => {
     const { mode, products, loadProducts } = useContext(MyContext);
     const [users, setUsers] = useState<User[]>([]);
     const [orders, setOrders] = useState<(Order & { id: string })[]>([]);
@@ -43,6 +43,12 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
             const list: (Order & { id: string })[] = [];
             orderSnap.forEach(d => list.push({ id: d.id, ...(d.data() as Order) }));
             setOrders(list);
+
+            const totalPaise = list
+                .filter(o => o.razorpayOrder.status === 'paid')
+                .reduce((sum, o) => sum + o.razorpayOrder.amount, 0);
+
+            setTotalSales(totalPaise / 100);
         })();
     }, [activeTab]);
 

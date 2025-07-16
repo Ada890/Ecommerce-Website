@@ -15,25 +15,21 @@ const AllProducts: React.FC = () => {
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [priceLimit, setPriceLimit] = useState<number>(2000);
     const [fabricFilters, setFabricFilters] = useState<string[]>([]);
-    const [colorFilters, setColorFilters] = useState<string[]>([]);
 
     const [catOpen, setCatOpen] = useState(true);
     const [priceOpen, setPriceOpen] = useState(true);
     const [fabricOpen, setFabricOpen] = useState(false);
-    const [colorOpen, setColorOpen] = useState(false);
 
     const fabrics = ['silk', 'lenin', 'khadi', 'cotton'];
-    const colors = ['Red', 'Blue', 'Green', 'Black', 'Yellow', 'White'];
 
     const filtered = useMemo(() => {
         return products.filter(p => {
             if (selectedCategories.length > 0 && !selectedCategories.includes(p.category)) return false;
             if (p.price > priceLimit) return false;
             if (fabricFilters.length > 0 && !(p.subCategories || []).some(sub => fabricFilters.includes(sub))) return false;
-            // if (colorFilters.length > 0 && !colorFilters.includes(p.color || '')) return false;
             return true;
         });
-    }, [products, selectedCategories, priceLimit, fabricFilters, colorFilters]);
+    }, [products, selectedCategories, priceLimit, fabricFilters]);
 
     return (
         <Layout>
@@ -80,23 +76,6 @@ const AllProducts: React.FC = () => {
                                     <label key={fab} className="flex items-center space-x-2 text-sm">
                                         <input type="checkbox" checked={fabricFilters.includes(fab)} onChange={() => setFabricFilters(prev => prev.includes(fab) ? prev.filter(x => x !== fab) : [...prev, fab])} />
                                         <span className="capitalize">{fab}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Color Section */}
-                    <div>
-                        <h3 className="flex justify-between items-center text-lg font-semibold cursor-pointer" onClick={() => setColorOpen(o => !o)}>
-                            Color <span>{colorOpen ? '–' : '+'}</span>
-                        </h3>
-                        {colorOpen && (
-                            <div className="mt-2 space-y-1">
-                                {colors.map(col => (
-                                    <label key={col} className="flex items-center space-x-2 text-sm">
-                                        <input type="checkbox" checked={colorFilters.includes(col)} onChange={() => setColorFilters(prev => prev.includes(col) ? prev.filter(x => x !== col) : [...prev, col])} />
-                                        <span>{col}</span>
                                     </label>
                                 ))}
                             </div>

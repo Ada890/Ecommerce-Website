@@ -14,12 +14,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     const { mode } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
 
-    // get uid from stored user
     const uid = JSON.parse(localStorage.getItem('user') || '{}')?.uid || null;
     const { wishlist, toggleWishlist } = useWishlist(uid);
     const isWishlisted = product.id ? wishlist.includes(product.id) : false;
-
-    // Disable add-to-cart if outOfStock OR comingSoon
     const isUnavailable = product.outOfStock || product.comingSoon;
 
     const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -52,7 +49,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <Link
             to={`/productInfo/${product.id}`}
             state={{ product }}
-            className={`flex flex-row md:flex-col items-center md:items-stretch p-4 rounded-lg shadow-md transition-transform transform hover:scale-105 cursor-pointer ${
+            className={`flex flex-row md:flex-col items-stretch p-4 rounded-lg shadow-md transition-transform transform hover:scale-105 cursor-pointer ${
                 mode === 'dark' ? 'bg-gray-800' : 'bg-white'
             }`}
         >
@@ -61,6 +58,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 <img
                     src={product.imageUrl?.[0] || DummyProduct}
                     alt={product.title}
+                    loading="lazy"
                     className="w-full h-full object-contain object-center bg-gray-100"
                 />
             </div>

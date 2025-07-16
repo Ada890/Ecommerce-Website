@@ -67,31 +67,24 @@ export const fabrics: Showcase[] = [
 
 export const productOptions: Record<string, OptionSet> = {
     Fabrics: {
-        colors: [],
         sizes: [],
     },
     Shirts: {
-        colors: ['red', 'blue', 'green', 'black', 'white'],
         sizes: ['S', 'M', 'L', 'XL', '2XL'],
     },
     Pants: {
-        colors: ['blue', 'black', 'khaki', 'grey'],
         sizes: ['28', '30', '32', '34', '36', '38', '40', '42'],
     },
     Kurta: {
-        colors: ['maroon', 'cream', 'navy', 'olive'],
         sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     },
     Lungi: {
-        colors: [],
         sizes: ['2M', '2.25M'],
     },
     Dhoti: {
-        colors: [],
         sizes: ['4M', '4.5M', '8M', '9M']
     },
     'Nehru-jacket': {
-        colors: ['red', 'blue', 'green', 'black', 'white'],
         sizes: ['S', 'M', 'L', 'XL', '2XL'],
     },
 

@@ -15,8 +15,7 @@ const Dashboard: React.FC = () => {
 
     const [totalProducts, setTotalProducts] = useState<number>(0);
     const [totalUsers, setTotalUsers] = useState<number>(0);
-    // const totalSales    = orders.reduce((acc, order) => acc + order.total, 0);
-    const totalSales    = 25000;
+    const [totalSales, setTotalSales] = useState<number>(0);
 
     const summaryCardClass =
         mode === 'dark'
@@ -89,7 +88,8 @@ const Dashboard: React.FC = () => {
                     {/* Dashboard Tabs */}
                 <DashboardTab
                     setTotalProducts={setTotalProducts}
-                    setTotalUsers={setTotalUsers} />
+                    setTotalUsers={setTotalUsers}
+                    setTotalSales={setTotalSales} />
             </div>
         </Layout>
     );

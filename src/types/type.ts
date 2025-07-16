@@ -93,6 +93,7 @@ export interface ProtectedRouteProps {
 export interface DashboardTabProps {
     setTotalProducts: (count: number) => void;
     setTotalUsers: (count: number) => void;
+    setTotalSales: (total: number) => void;
 }
 
 export interface Category {
@@ -231,6 +232,5 @@ export interface StoredUser {
 }
 
 export interface OptionSet {
-    colors: string[];
     sizes: string[];
 }

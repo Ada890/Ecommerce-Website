@@ -27,6 +27,9 @@ const ProductInfo: React.FC = () => {
     const [quantity, setQuantity] = useState(1);
     const [length, setLength] = useState(1);
 
+    const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
+    const [isZoomed, setIsZoomed] = useState(false);
+
     if (!product || product.id !== id) {
         return (
             <Layout>
@@ -44,8 +47,7 @@ const ProductInfo: React.FC = () => {
     const images = product.imageUrl?.length ? product.imageUrl : [DummyProduct];
 
     // get options based on category
-    const { colors, sizes } = productOptions[product.category] || { colors: [], sizes: [] };
-    const [selectedColor, setSelectedColor] = useState(colors[0] || '');
+    const { sizes } = productOptions[product.category] || { colors: [], sizes: [] };
     const [selectedSize, setSelectedSize] = useState(sizes[0] || '');
 
     const decreaseQuantity = () => setQuantity(q => Math.max(1, q - 1));
@@ -75,21 +77,39 @@ const ProductInfo: React.FC = () => {
         <Layout>
             <div className={`max-w-5xl mx-auto p-6 rounded-lg shadow-md ${mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}>
                 <div className="flex flex-col md:flex-row gap-8 justify-between">
-                    {/* Image Section */}
                     <div className="md:w-[48%] flex flex-col items-center">
-                        <div className="relative border rounded-md overflow-hidden">
-                            <img src={images[selectedImageIndex]} alt={product.title}
-                                 className="w-full h-96 object-cover transition-transform duration-300 hover:scale-105" />
+                        <div
+                            className="relative border rounded-md overflow-hidden cursor-zoom-in"
+                            onMouseMove={e => {
+                                const {left, top, width, height} = e.currentTarget.getBoundingClientRect();
+                                const x = ((e.clientX - left) / width) * 100;
+                                const y = ((e.clientY - top) / height) * 100;
+                                setZoomPos({x, y});
+                            }}
+                            onMouseEnter={() => setIsZoomed(true)}
+                            onMouseLeave={() => setIsZoomed(false)}
+                        >
+                            <img
+                                src={images[selectedImageIndex]}
+                                alt={product.title}
+                                className={`w-full h-96 object-cover transition-transform duration-300 ${isZoomed ? 'scale-150' : 'scale-100'}`}
+                                style={{
+                                    transformOrigin: isZoomed
+                                        ? `${zoomPos.x}% ${zoomPos.y}%`
+                                        : 'center center'
+                                }}
+                            />
                             <button onClick={() => toggleWishlist(product.id!)} disabled={wishlistLoading}
                                     className="absolute bottom-2 right-2 bg-white dark:bg-gray-700 p-2 rounded-full shadow-md disabled:opacity-50">
-                                {isWishlisted ? <FaHeart className="text-red-500" /> : <FaRegHeart className="text-gray-500" />}
+                                {isWishlisted ? <FaHeart className="text-red-500"/> :
+                                    <FaRegHeart className="text-gray-500"/>}
                             </button>
                         </div>
                         <div className="mt-4 flex justify-center space-x-2 overflow-x-auto scrollbar-hide">
                             {images.map((img, idx) => (
                                 <button key={idx} onClick={() => setSelectedImageIndex(idx)}
                                         className={`flex-shrink-0 border ${selectedImageIndex === idx ? 'border-blue-600' : 'border-gray-300 dark:border-gray-600'} rounded-md overflow-hidden`}>
-                                    <img src={img} alt={`thumb-${idx}`} className="w-16 h-16 object-cover" />
+                                    <img src={img} alt={`thumb-${idx}`} className="w-16 h-16 object-cover"/>
                                 </button>
                             ))}
                         </div>
@@ -118,18 +138,6 @@ const ProductInfo: React.FC = () => {
                                 </div>
                             ) : (
                                 <div className="mt-6 space-y-4">
-                                    {colors.length > 0 && (
-                                        <div>
-                                            <h2 className="text-lg font-semibold mb-2">Color</h2>
-                                            <div className="flex gap-2">
-                                                {colors.map(c => (
-                                                    <button key={c} onClick={() => setSelectedColor(c)}
-                                                            className={`w-8 h-8 rounded-full border-2 ${selectedColor === c ? 'border-blue-600' : 'border-gray-300 dark:border-gray-600'}`}
-                                                            style={{ backgroundColor: c }} disabled={isUnavailable} />
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
 
                                     {sizes.length > 0 && (
                                         <div>
