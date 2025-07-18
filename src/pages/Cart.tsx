@@ -1,8 +1,7 @@
-import React, { useState, useContext } from 'react';
+import React, { useContext } from 'react';
 import { FaRegTrashAlt, FaShoppingCart } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Layout from '@components/Layout';
-import Modal from '@components/Modal';
 import DummyProduct from '@assets/DummyProduct.png';
 import MyContext from '@context/myContext';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,6 +17,7 @@ import type { EnrichedCartItem } from '@/types/type';
 const Cart: React.FC = () => {
     const { mode, products } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
+    const navigate = useNavigate();
     const cartEntries = useSelector((state: RootState) => state.cart);
 
     // Merge cart entries with full product data
@@ -29,8 +29,6 @@ const Cart: React.FC = () => {
                 : null;
         })
         .filter((x): x is EnrichedCartItem => x !== null);
-
-    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Empty-cart state
     if (enrichedItems.length === 0) {
@@ -50,10 +48,10 @@ const Cart: React.FC = () => {
     }
 
     // Theme-based classes
-    const cardClass     = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
-    const buttonBgClass = mode === 'dark' ? 'bg-gray-800' : 'bg-white';
-    const buttonTextClass = mode === 'dark' ? 'text-white' : 'text-gray-900';
-    const iconClass     = mode === 'dark' ? 'text-gray-300 hover:text-red-500' : 'text-gray-500 hover:text-red-500';
+    const cardClass       = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
+    const buttonBgClass   = mode === 'dark' ? 'bg-gray-800'        : 'bg-white';
+    const buttonTextClass = mode === 'dark' ? 'text-white'         : 'text-gray-900';
+    const iconClass       = mode === 'dark' ? 'text-gray-300 hover:text-red-500' : 'text-gray-500 hover:text-red-500';
 
     // Handlers
     const handleIncrease = async (id: string) => {
@@ -97,7 +95,7 @@ const Cart: React.FC = () => {
                     <div className="w-full md:w-2/3 space-y-4">
                         {enrichedItems.map(item => {
                             const { product, quantity } = item;
-                            const pid     = product.id!;
+                            const pid      = product.id!;
                             const imageUrl = product.imageUrl?.[0] || DummyProduct;
                             const isFabric = product.category === 'Fabrics';
 
@@ -195,7 +193,7 @@ const Cart: React.FC = () => {
                                 </div>
                             </div>
                             <button
-                                onClick={() => setIsModalOpen(true)}
+                                onClick={() => navigate('/checkout')}
                                 className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md"
                             >
                                 Proceed to Checkout
@@ -204,15 +202,6 @@ const Cart: React.FC = () => {
                     </div>
                 </div>
             </div>
-
-            <Modal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                mode={mode}
-                amount={Math.round(total)}
-                cartSnapshot={enrichedItems.map(i => ({ productId: i.product.id!, quantity: i.quantity }))}
-                cartTotalItems={enrichedItems.reduce((sum, i) => sum + i.quantity, 0)}
-            />
         </Layout>
     );
 };

@@ -24,7 +24,7 @@ const Orders: React.FC = () => {
         return onSnapshot(
             q,
             snapshot => {
-                const docs = snapshot.docs.map(d => ({id: d.id, ...(d.data() as Order)}));
+                const docs = snapshot.docs.map(d => ({ id: d.id, ...(d.data() as Order) }));
                 docs.sort((a, b) => {
                     const aMs = a.placedAt.seconds * 1000 + a.placedAt.nanoseconds / 1e6;
                     const bMs = b.placedAt.seconds * 1000 + b.placedAt.nanoseconds / 1e6;
@@ -39,7 +39,6 @@ const Orders: React.FC = () => {
             }
         );
     }, [uid, db]);
-
     const textColor = mode === 'dark' ? 'text-gray-100' : 'text-gray-900';
     const bgColor   = mode === 'dark' ? 'bg-gray-800'   : 'bg-white';
 
@@ -70,20 +69,33 @@ const Orders: React.FC = () => {
                                     className={`cursor-pointer p-6 rounded-xl shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition ${bgColor} ${textColor}`}
                                 >
                                     <div className="flex justify-between items-center mb-4">
-                                        <span className="text-sm text-gray-500">#{o.razorpayOrder.receipt}</span>
+                                        {/* use document ID (Razorpay order id) */}
+                                        <span className="text-sm text-gray-500">#{o.id}</span>
                                         <span className="text-xs">{formatDate(o.placedAt)}</span>
                                     </div>
-                                    <h2 className="font-semibold text-lg mb-2">{o.name}</h2>
+
+                                    {/* show “Order #…” since there’s no o.name */}
+                                    <h2 className="font-semibold text-lg mb-2">Order #{o.id}</h2>
+
                                     <p className="mb-2">{o.cartTotalItems} item(s)</p>
+
                                     <span
                                         className={`inline-block px-3 py-1 text-xs font-medium rounded-full ${
-                                            o.razorpayOrder.status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                        }`}>
-                                        {o.razorpayOrder.status === 'paid' ? 'SUCCESS' : 'FAILED'}
-                                    </span>
-                                    <p className="mt-4 text-xl font-bold">₹{(o.razorpayOrder.amount / 100).toLocaleString('en-IN')}</p>
+                                            o.razorpayOrder.status === 'paid'
+                                                ? 'bg-green-100 text-green-800'
+                                                : 'bg-red-100 text-red-800'
+                                        }`}
+                                    >
+      {o.razorpayOrder.status === 'paid' ? 'SUCCESS' : 'FAILED'}
+    </span>
+
+                                    {/* pull the paid amount from paymentInfo */}
+                                    <p className="mt-4 text-xl font-bold">
+                                        ₹{(o.paymentInfo.amount! / 100).toLocaleString('en-IN')}
+                                    </p>
                                 </div>
                             ))}
+
                         </div>
                     </>
                 )}

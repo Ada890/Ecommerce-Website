@@ -28,6 +28,7 @@ import { setCart } from '@redux/cartSlice';
 import AboutUs from "@pages/AboutUs.tsx";
 import TermsAndConditions from "@pages/TermsAndConditions.tsx";
 import ScrollToTop from "@components/ScrollToTop.tsx";
+import CheckoutPage from "@pages/CheckoutPage.tsx";
 
 
 
@@ -65,6 +66,7 @@ const App: React.FC = () => {
                         <Route path="/orders" element={<Orders />} />
                         <Route path="/cart" element={<Cart />} />
                         <Route path="/wishlist" element={<WishList />}/>
+                        <Route path="/checkout" element={<CheckoutPage />}/>
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>

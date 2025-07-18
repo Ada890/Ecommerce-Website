@@ -70,13 +70,13 @@ export const productOptions: Record<string, OptionSet> = {
         sizes: [],
     },
     Shirts: {
-        sizes: ['S', 'M', 'L', 'XL', '2XL'],
+        sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL'],
     },
     Pants: {
         sizes: ['28', '30', '32', '34', '36', '38', '40', '42'],
     },
     Kurta: {
-        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     },
     Lungi: {
         sizes: ['2M', '2.25M'],
@@ -87,5 +87,6 @@ export const productOptions: Record<string, OptionSet> = {
     'Nehru-jacket': {
         sizes: ['S', 'M', 'L', 'XL', '2XL'],
     },
+
 
 };

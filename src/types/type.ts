@@ -39,15 +39,6 @@ export interface ShowcaseCardProps {
 }
 
 
-export interface ModalProps {
-    isOpen: boolean;
-    onClose(): void;
-    mode: string;
-    amount: number;
-    cartTotalItems: number;
-    cartSnapshot: { productId: string; quantity: number }[];
-}
-
 export interface TestimonialItem {
     icon: IconType;
     title: string;
@@ -173,37 +164,11 @@ export type CreateOrderResponse = {
 };
 
 
-export type Order = {
-    userId: string;
-    name: string;
-    address: string;
-    pincode: string;
-    mobile: string;
-    cartSnapshot: string;
-    cartTotalItems: number;
-    razorpayOrder: {
-        orderId: string;
-        receipt: string;
-        amount: number;
-        currency: string;
-        status: string;
-        attempts: number;
-        notes: Record<string, string>;
-        createdAt: number;
-    };
-    paymentInfo: {
-        paymentId: string;
-        signature: string;
-    };
-    placedAt: { seconds: number; nanoseconds: number };
-};
-
 export type OrderDetailsModalProps = {
     order: Order;
     onClose(): void;
 };
 
-export type OrderWithId = Order & { id: string };
 
 interface RazorpayError {
     code: string;
@@ -233,4 +198,36 @@ export interface StoredUser {
 
 export interface OptionSet {
     sizes: string[];
+}
+
+import type { Timestamp } from 'firebase/firestore';
+
+export interface PaymentInfo {
+    paymentId: string | null;
+    method:    string | null;
+    amount:    number | null;
+    email:     string | null;
+    contact:   string | null;
+    error:     any      | null;
+}
+
+export interface RazorpayOrder {
+    id:     string;
+    status: 'paid' | 'failed';
+    cartTotalItems?: string;
+    cartSnapshot?: string;
+    amount: number;
+}
+
+export interface Order {
+    userId:           string | null;
+    cartTotalItems:   number;
+    razorpayOrder:    RazorpayOrder;
+    paymentInfo:      PaymentInfo;
+    placedAt:         Timestamp;
+    updatedByWebhook: boolean;
+}
+
+export interface OrderWithId extends Order {
+    id: string;
 }

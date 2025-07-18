@@ -180,28 +180,40 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                             </tr>
                             </thead>
                             <tbody>
-                            {orders.map(o => (
-                                <tr
-                                    key={o.id}
-                                    className="hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
-                                    onClick={() => setSelectedOrder(o)}
-                                >
-                                    <td className="py-2 text-center">{o.id}</td>
-                                    <td className="py-2 text-center">{o.name || '—'}</td>
-                                    <td className="py-2 text-center">
-                                        ₹{(o.razorpayOrder.amount / 100).toLocaleString('en-IN')}
-                                    </td>
-                                    <td className="py-2 text-center">
-                                        {o.razorpayOrder.status.toUpperCase()}
-                                    </td>
-                                    <td className="py-2 text-center">
-                                        {o.paymentInfo.paymentId
-                                            ? o.paymentInfo.paymentId
-                                            : 'N/A'}
-                                    </td>
-                                </tr>
-                            ))}
+                            {orders.map(o => {
+                                const isPaid = o.razorpayOrder.status === 'paid';
+                                return (
+                                    <tr
+                                        key={o.id}
+                                        className={`cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                                            isPaid ? '' : 'bg-red-50 dark:bg-red-900/30'
+                                        }`}
+                                        onClick={() => setSelectedOrder(o)}
+                                    >
+                                        <td className="py-2 text-center">{o.id}</td>
+                                        <td className="py-2 text-center">{'—'}</td>
+                                        <td className="py-2 text-center">
+                                            ₹{(o.razorpayOrder.amount / 100).toLocaleString('en-IN')}
+                                        </td>
+                                        <td className="py-2 text-center font-semibold">
+                    <span
+                        className={`px-2 py-1 rounded text-xs ${
+                            isPaid
+                                ? 'bg-green-100 text-green-700 dark:bg-green-800 dark:text-green-200'
+                                : 'bg-red-100 text-red-700 dark:bg-red-800 dark:text-red-200'
+                        }`}
+                    >
+                        {isPaid ? 'SUCCESS' : 'FAILED'}
+                    </span>
+                                        </td>
+                                        <td className="py-2 text-center">
+                                            {o.paymentInfo.paymentId ?? 'N/A'}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
                             </tbody>
+
                         </table>
                     </div>
                 )}
