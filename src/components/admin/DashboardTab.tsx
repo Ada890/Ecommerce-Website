@@ -46,7 +46,10 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
 
             const totalPaise = list
                 .filter(o => o.razorpayOrder.status === 'paid')
-                .reduce((sum, o) => sum + o.razorpayOrder.amount, 0);
+                .reduce((sum, o) => {
+                    const amt = Number(o.razorpayOrder.amount);
+                    return sum + (isNaN(amt) ? 0 : amt);
+                }, 0);
 
             setTotalSales(totalPaise / 100);
         })();

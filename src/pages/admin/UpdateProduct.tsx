@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useContext} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FaSave } from 'react-icons/fa';
-import { Product, Category } from '@/types/type.ts';
+import {Product, Category, ProductOptionsPayload, OptionSet} from '@/types/type.ts';
 import { doc, getDoc, updateDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { fireDB } from '@/firebase/FirebaseConfig.tsx';
@@ -9,9 +9,10 @@ import logo from '@assets/logo.png';
 import { TagInput } from '@components/admin/TagInput';
 import { ImageListInput } from '@components/admin/ImageListInput';
 import { CategorySelector } from '@components/admin/CategorySelector';
-import {initialProduct} from "../../constants";
+import {initialProduct, productOptions} from "../../constants";
 import {ProductStatusToggles} from "@components/admin/ProductStatusToggles.tsx";
 import MyContext from "@context/myContext.ts";
+import OptionSelector from "@components/admin/OptionSelector.tsx";
 
 const UpdateProduct: React.FC = () => {
     const { loadProducts } = useContext(MyContext);
@@ -20,6 +21,11 @@ const UpdateProduct: React.FC = () => {
 
     const [categories, setCategories] = useState<Category[]>([]);
     const [product, setProduct] = useState<Product>(initialProduct);
+    const [optionsPayload, setOptionsPayload] = useState<ProductOptionsPayload>({
+        category: initialProduct.category,
+        availableSizes: [],
+        availableTypes: [],
+    });
 
     // Load categories once
     useEffect(() => {
@@ -28,7 +34,9 @@ const UpdateProduct: React.FC = () => {
                 const snap = await getDocs(collection(fireDB, 'categories'));
                 const cats: Category[] = snap.docs.map(d => ({
                     name: d.data().name,
-                    subCategories: Array.isArray(d.data().subcategories) ? d.data().subcategories : []
+                    subCategories: Array.isArray(d.data().subcategories)
+                        ? d.data().subcategories
+                        : []
                 }));
                 setCategories(cats);
             } catch (err) {
@@ -39,19 +47,32 @@ const UpdateProduct: React.FC = () => {
         fetchCats();
     }, []);
 
-    // Load existing product
     useEffect(() => {
         if (!id) return;
         const fetchProduct = async () => {
             try {
-                const docRef = doc(fireDB, 'products', id);
+                const docRef  = doc(fireDB, 'products', id);
                 const snapshot = await getDoc(docRef);
-                if (snapshot.exists()) {
-                    setProduct(snapshot.data() as Product);
-                } else {
+                if (!snapshot.exists()) {
                     toast.error('Product not found');
-                    navigate('/dashboard');
+                    return navigate('/dashboard');
                 }
+
+                const data = snapshot.data() as Product;
+                setProduct(data);
+
+                const existing = (data.options as ProductOptionsPayload | undefined) ?? {
+                    category:      data.category,
+                    availableSizes: [],
+                    availableTypes: [],
+                };
+
+                setOptionsPayload({
+                    category:       data.category,
+                    availableSizes: existing.availableSizes,
+                    availableTypes: existing.availableTypes,
+                });
+
             } catch (err) {
                 console.error(err);
                 toast.error('Failed to fetch product');
@@ -61,9 +82,14 @@ const UpdateProduct: React.FC = () => {
         fetchProduct();
     }, [id, navigate]);
 
+
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setProduct(prev => ({ ...prev, [name]: name === 'price' ? Number(value) : value }));
+        setProduct(prev => ({
+            ...prev,
+            [name]: name === 'price' ? Number(value) : value
+        }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -82,7 +108,10 @@ const UpdateProduct: React.FC = () => {
         const toastId = toast.loading('Updating product...');
         try {
             const docRef = doc(fireDB, 'products', id!);
-            await updateDoc(docRef, { ...product, time: serverTimestamp() });
+            await updateDoc(docRef, {
+                ...product,
+                options: optionsPayload,
+                time: serverTimestamp() });
             toast.success('Product updated successfully!', { id: toastId });
             await loadProducts();
             navigate('/dashboard');
@@ -129,9 +158,27 @@ const UpdateProduct: React.FC = () => {
                         categories={categories}
                         selectedCategory={product.category}
                         selectedSubCategory={product.subCategories?.[0] || ''}
-                        onCategoryChange={cat => setProduct(prev => ({ ...prev, category: cat }))}
+                        onCategoryChange={cat => {
+                            setProduct(prev => ({ ...prev, category: cat }));
+                            setOptionsPayload({
+                                category: cat,
+                                availableSizes: [],
+                                availableTypes: [],
+                            });
+                        }}
+
                         onSubCategoryChange={sub => setProduct(prev => ({ ...prev, subCategories: [sub] }))}
                     />
+
+                    {product.category && productOptions[product.category] && (
+                        <OptionSelector
+                            category={product.category}
+                            optionSet={productOptions[product.category] as OptionSet}
+                            initialSelectedSizes={optionsPayload.availableSizes}
+                            initialSelectedTypes={optionsPayload.availableTypes}
+                            onChange={setOptionsPayload}
+                        />
+                    )}
 
                     {/* Price */}
                     <div>

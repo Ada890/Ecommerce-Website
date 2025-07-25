@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useContext} from 'react';
 import { useNavigate } from 'react-router-dom';
 import {FaSave} from 'react-icons/fa';
-import { Product, Category } from '@/types/type.ts';
+import {Product, Category, ProductOptionsPayload} from '@/types/type.ts';
 import { addDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { fireDB } from '@/firebase/FirebaseConfig';
@@ -10,8 +10,9 @@ import {TagInput} from "@components/admin/TagInput";
 import {ImageListInput} from "@components/admin/ImageListInput";
 import {CategorySelector} from "@components/admin/CategorySelector";
 import {ProductStatusToggles} from "@components/admin/ProductStatusToggles.tsx";
-import {initialProduct} from "../../constants";
+import {initialProduct, productOptions} from "../../constants";
 import MyContext from "@context/myContext.ts";
+import OptionSelector from "@components/admin/OptionSelector.tsx";
 
 const AddProduct: React.FC = () => {
     const { loadProducts } = useContext(MyContext);
@@ -19,6 +20,11 @@ const AddProduct: React.FC = () => {
     const [categories, setCategories] = useState<Category[]>([]);
 
     const [product, setProduct] = useState<Product>(initialProduct);
+    const [optionsPayload, setOptionsPayload] = useState<ProductOptionsPayload>({
+        category: product.category,
+        availableSizes: [],
+        availableTypes: [],
+    });
 
     useEffect(() => {
         const loadCategories = async () => {
@@ -43,6 +49,18 @@ const AddProduct: React.FC = () => {
         }));
     };
 
+    useEffect(() => {
+        setOptionsPayload({
+            category: product.category,
+            availableSizes: [],
+            availableTypes: [],
+        });
+    }, [product.category]);
+
+    const handleOptionsChange = (opts: ProductOptionsPayload) => {
+        setOptionsPayload(opts);
+    };
+
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -59,7 +77,10 @@ const AddProduct: React.FC = () => {
 
         const id = toast.loading('Adding product...');
         try {
-            await addDoc(collection(fireDB, 'products'), {...product, time: serverTimestamp()});
+            await addDoc(collection(fireDB, 'products'), {
+                ...product,
+                options: optionsPayload,
+                time: serverTimestamp()});
             toast.success('Product added!', { id });
             await loadProducts();
             navigate('/dashboard');
@@ -108,6 +129,16 @@ const AddProduct: React.FC = () => {
                         onCategoryChange={cat => setProduct(prev => ({ ...prev, category: cat }))}
                         onSubCategoryChange={sub => setProduct(prev => ({ ...prev, subCategories: [sub] }))}
                     />
+
+                    {product.category && productOptions[product.category] && (
+                        <OptionSelector
+                            category={product.category}
+                            optionSet={productOptions[product.category]}
+                            initialSelectedSizes={optionsPayload.availableSizes}
+                            initialSelectedTypes={optionsPayload.availableTypes}
+                            onChange={handleOptionsChange}
+                        />
+                    )}
 
                     {/* Price */}
                     <div>

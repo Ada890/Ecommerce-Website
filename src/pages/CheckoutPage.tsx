@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { RootState, AppDispatch } from '@redux/store';
 import { setCart } from '@redux/cartSlice';
 import { getFunctions, httpsCallable } from 'firebase/functions';
-import {getFirestore, doc, serverTimestamp, setDoc, getDoc} from 'firebase/firestore';
+import {getFirestore, doc, getDoc} from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { STORE_NAME } from '@constants/constants';
 import Layout from '@components/Layout';
@@ -45,10 +45,7 @@ const CheckoutPage: React.FC = () => {
 
 
     const totalItems = enriched.reduce((sum, e) => sum + e.quantity, 0);
-    const totalAmount = enriched.reduce(
-        (sum, e) => sum + e.quantity * Number(e.product.price),
-        0
-    );
+    const totalAmount = enriched.reduce((sum, o) => sum + o.razorpayOrder.amount, 0);
 
     // Form state
     const [form, setForm] = useState<ShippingInfo>({ name: '', address: '', pincode: '', mobile: '' });
@@ -112,26 +109,10 @@ const CheckoutPage: React.FC = () => {
     };
 
 
-    const onPaymentFailure = async (failure: PaymentFailedPayload, data: CreateOrderResponse) => {
-        try {
-            const db = getFirestore();
-            await setDoc(
-                doc(db, 'orders', data.orderId),
-                {
-                    razorpayOrder: { ...data, status: 'failed' },
-                    paymentInfo: { error: failure.error },
-                    placedAt: serverTimestamp(),
-                },
-                { merge: true }
-            );
-            toast.error(failure.error.description || 'Payment failed');
-        } catch (err) {
-            console.error('❌ Error saving failed payment:', err);
-            toast.error('Payment failed and could not be saved');
-        } finally {
-            setLoading(false);
-            navigate('/orders');
-        }
+    const onPaymentFailure = (failure: PaymentFailedPayload) => {
+        setLoading(false);
+        toast.error(failure.error.description || 'Payment failed. Please try again.');
+        navigate('/orders');
     };
 
 
@@ -166,7 +147,7 @@ const CheckoutPage: React.FC = () => {
             };
 
             const rzp = new window.Razorpay(options);
-            rzp.on('payment.failed', (f: PaymentFailedPayload) => onPaymentFailure(f, data));
+            rzp.on('payment.failed', (f: PaymentFailedPayload) => onPaymentFailure(f));
             rzp.open();
         } catch (err: any) {
             toast.error(err.message || 'Could not start payment');

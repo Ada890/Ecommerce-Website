@@ -9,6 +9,7 @@ import type { AppDispatch } from '@redux/store';
 import { addToCartAsync } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
 import { useWishlist } from '@hooks/useWishlist';
+import {productOptions} from "@constants/index.ts";
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     const { mode } = useContext(MyContext);
@@ -18,6 +19,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     const { wishlist, toggleWishlist } = useWishlist(uid);
     const isWishlisted = product.id ? wishlist.includes(product.id) : false;
     const isUnavailable = product.outOfStock || product.comingSoon;
+
+    const { sizes: allSizes, types: allTypes } = productOptions[product.category] || { sizes: [], types: [] };
+    const availableSizes  = product.options?.availableSizes  || [];
+    const availableTypes  = product.options?.availableTypes  || [];
+
+    const firstSize = allSizes.find(s => availableSizes.includes(s.primary));
+    const firstType = allTypes?.find(t => availableTypes.includes(t));
+
+    const textClass = mode === 'dark'
+        ? 'text-gray-200'
+        : 'text-gray-800';
 
     const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -48,7 +60,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     return (
         <Link
             to={`/productInfo/${product.id}`}
-            state={{ product }}
+            state={{
+                product,
+                initialSize: firstSize,
+                initialType: firstType
+            }}
             className={`flex flex-row md:flex-col items-stretch p-4 rounded-lg shadow-md transition-transform transform hover:scale-105 cursor-pointer ${
                 mode === 'dark' ? 'bg-gray-800' : 'bg-white'
             }`}
@@ -94,6 +110,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                         ))}
                     </div>
                 </div>
+
+                {firstSize && (
+                    <div className={`${textClass} text-sm mt-1`}>
+                        <span className="font-semibold">Size:</span> {firstSize.primary}
+                    </div>
+                )}
+
+                {firstType && (
+                    <div className={`${textClass} text-sm`}>
+                        <span className="font-semibold">Type:</span> {firstType}
+                    </div>
+                )}
 
                 {/* Price + Wishlist / Cart Buttons */}
                 <div className="mt-3 flex items-center justify-between">

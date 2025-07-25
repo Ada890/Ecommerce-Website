@@ -1,6 +1,6 @@
 import { IconType } from 'react-icons';
 import { FieldValue } from 'firebase/firestore';
-
+import type { Timestamp } from 'firebase/firestore';
 
 export interface MyContextType {
     mode: string;
@@ -9,6 +9,25 @@ export interface MyContextType {
     loadProducts: () => Promise<void>;
 }
 
+export type Unit = 'meter' | 'feet' | 'inch' | 'gram' | 'piece'
+
+export interface SizeOption {
+    primary: string
+    secondary?: string
+    value?: number
+    unit?: Unit
+}
+
+export interface OptionSet {
+    sizes: SizeOption[]
+    types?: string[]
+}
+
+export interface ProductOptionsPayload {
+    category: string;
+    availableSizes: string[];
+    availableTypes?: string[];
+}
 
 export interface Product {
     id?: string;
@@ -23,6 +42,7 @@ export interface Product {
     date: string;
     outOfStock: boolean;
     comingSoon: boolean;
+    options?: ProductOptionsPayload;
 }
 
 export interface Showcase {
@@ -196,11 +216,21 @@ export interface StoredUser {
     mode?: 'light' | 'dark';
 }
 
-export interface OptionSet {
-    sizes: string[];
+
+export interface Selection {
+    type?: string
+    size?: string
 }
 
-import type { Timestamp } from 'firebase/firestore';
+export interface OptionSelectorProps {
+    category: string;
+    optionSet: OptionSet;
+    initialSelectedSizes?: string[];
+    initialSelectedTypes?: string[];
+    onChange: (opts: ProductOptionsPayload) => void;
+}
+
+export type ProductOptions = Record<string, OptionSet>
 
 export interface PaymentInfo {
     paymentId: string | null;
