@@ -16,6 +16,7 @@ export default defineConfig({
       '@assets': path.resolve(__dirname, 'src/assets'),
       '@context': path.resolve(__dirname, 'src/context'),
       '@/firebase': path.resolve(__dirname, 'src/firebase'),
+      '@utility': path.resolve(__dirname, 'src/utility'),
       '@pages': path.resolve(__dirname, 'src/pages'),
       '@redux': path.resolve(__dirname, 'src/redux'),
       '@constants': path.resolve(__dirname, 'src/constants'),

@@ -42,18 +42,25 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
             const orderSnap = await getDocs(collection(fireDB, 'orders'));
             const list: (Order & { id: string })[] = [];
             orderSnap.forEach(d => list.push({ id: d.id, ...(d.data() as Order) }));
-            setOrders(list);
 
+            list.sort((a, b) => {
+                const aTime = a.placedAt?.seconds ?? 0;
+                const bTime = b.placedAt?.seconds ?? 0;
+                return bTime - aTime;
+            });
+
+            setOrders(list);
             const totalPaise = list
                 .filter(o => o.razorpayOrder.status === 'paid')
                 .reduce((sum, o) => {
-                    const amt = Number(o.razorpayOrder.amount);
+                    const amt = Number(o.paymentInfo.amount ?? o.razorpayOrder?.amount ?? 0);
                     return sum + (isNaN(amt) ? 0 : amt);
                 }, 0);
 
             setTotalSales(totalPaise / 100);
         })();
     }, [activeTab]);
+
 
     const handleDelete = async (id: string, title: string) => {
         if (!window.confirm(`Delete "${title}"?`)) return;
@@ -185,6 +192,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                             <tbody>
                             {orders.map(o => {
                                 const isPaid = o.razorpayOrder.status === 'paid';
+                                const amountPaise = o.paymentInfo.amount ?? o.razorpayOrder?.amount ?? 0;
                                 return (
                                     <tr
                                         key={o.id}
@@ -196,7 +204,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
                                         <td className="py-2 text-center">{o.id}</td>
                                         <td className="py-2 text-center">{'—'}</td>
                                         <td className="py-2 text-center">
-                                            ₹{(o.razorpayOrder.amount / 100).toLocaleString('en-IN')}
+                                            ₹{(Number(amountPaise) / 100).toLocaleString('en-IN')}
                                         </td>
                                         <td className="py-2 text-center font-semibold">
                     <span

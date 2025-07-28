@@ -50,11 +50,14 @@ const ProductInfo: React.FC = () => {
         );
     }
 
-    const { sizes, types } = productOptions[product.category] ?? { sizes: [], types: [] };
+    const { sizes = [], types = [] } = productOptions[product.category] ?? {};
     const [selectedSize, setSelectedSize] = useState<SizeOption | undefined>(initialSize);
     const [selectedType, setSelectedType] = useState<string | undefined>(initialType);
-
     const isUnavailable = product.outOfStock || product.comingSoon;
+    const isAddToCartDisabled = isUnavailable
+        || (sizes.length > 0 && !selectedSize)
+        || (types.length > 0 && !selectedType);
+
     const images = product.imageUrl?.length ? product.imageUrl : [DummyProduct];
 
     const decreaseQuantity = () => setQuantity(q => Math.max(1, q - 1));
@@ -66,6 +69,7 @@ const ProductInfo: React.FC = () => {
             productId: product.id!,
             quantity: product.category === 'Fabrics' ? length : quantity,
             size: selectedSize?.primary,
+            type: selectedType,
         };
 
         try {
@@ -255,7 +259,7 @@ const ProductInfo: React.FC = () => {
                             <p className="text-2xl font-bold">₹ {product.category === 'Fabrics' ? totalFabricPrice : totalStandardPrice}</p>
                             <button
                                 onClick={handleAddToCart}
-                                disabled={isUnavailable}
+                                disabled={isAddToCartDisabled}
                                 className={`mt-4 sm:mt-0 w-full sm:w-auto flex items-center justify-center px-4 py-2 rounded-md ${isUnavailable ? 'bg-gray-400 cursor-not-allowed text-gray-200' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
                             >
                                 <FaShoppingCart className="mr-2" /> Add to Cart

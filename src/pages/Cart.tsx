@@ -20,18 +20,25 @@ const Cart: React.FC = () => {
     const navigate = useNavigate();
     const cartEntries = useSelector((state: RootState) => state.cart);
 
-    // Merge cart entries with full product data
-    const enrichedItems: EnrichedCartItem[] = cartEntries
+    const enriched = cartEntries
         .map(entry => {
             const product = products.find(p => p.id === entry.productId);
-            return product
-                ? { product, quantity: entry.quantity }
-                : null;
+            if (!product) return null;
+
+            const enrichedItem: EnrichedCartItem = {
+                product,
+                quantity: entry.quantity,
+            };
+
+            if (entry.size !== undefined) enrichedItem.size = entry.size;
+            if (entry.type !== undefined) enrichedItem.type = entry.type;
+
+            return enrichedItem;
         })
         .filter((x): x is EnrichedCartItem => x !== null);
 
     // Empty-cart state
-    if (enrichedItems.length === 0) {
+    if (enriched.length === 0) {
         return (
             <Layout>
                 <div className="w-full h-[60vh] flex flex-col items-center justify-center">
@@ -53,33 +60,33 @@ const Cart: React.FC = () => {
     const buttonTextClass = mode === 'dark' ? 'text-white'         : 'text-gray-900';
     const iconClass       = mode === 'dark' ? 'text-gray-300 hover:text-red-500' : 'text-gray-500 hover:text-red-500';
 
-    // Handlers
-    const handleIncrease = async (id: string) => {
+    // Handlers now accept size and type as well
+    const handleIncrease = async (productId: string, size?: string, type?: string) => {
         try {
-            await dispatch(incrementQuantityAsync({ productId: id })).unwrap();
+            await dispatch(incrementQuantityAsync({ productId, size, type })).unwrap();
         } catch {
             toast.error('Could not increase quantity');
         }
     };
 
-    const handleDecrease = async (id: string) => {
+    const handleDecrease = async (productId: string, size?: string, type?: string) => {
         try {
-            await dispatch(decrementQuantityAsync({ productId: id })).unwrap();
+            await dispatch(decrementQuantityAsync({ productId, size, type })).unwrap();
         } catch {
             toast.error('Could not decrease quantity');
         }
     };
 
-    const handleRemove = async (id: string) => {
+    const handleRemove = async (productId: string, size?: string, type?: string) => {
         try {
-            await dispatch(removeFromCartAsync({ productId: id })).unwrap();
+            await dispatch(removeFromCartAsync({ productId, size, type })).unwrap();
         } catch {
             toast.error('Could not remove item');
         }
     };
 
     // Order summary calculations
-    const originalPrice = enrichedItems.reduce(
+    const originalPrice = enriched.reduce(
         (sum, item) => sum + item.product.price * item.quantity,
         0
     );
@@ -93,20 +100,21 @@ const Cart: React.FC = () => {
                 <div className="flex flex-col md:flex-row gap-4 md:gap-8">
                     {/* Cart Items */}
                     <div className="w-full md:w-2/3 space-y-4">
-                        {enrichedItems.map(item => {
-                            const { product, quantity } = item;
+                        {enriched.map(item => {
+                            const { product, quantity, size, type } = item;
                             const pid      = product.id!;
                             const imageUrl = product.imageUrl?.[0] || DummyProduct;
                             const isFabric = product.category === 'Fabrics';
 
                             return (
                                 <div
-                                    key={pid}
+                                    key={`${pid}-${size || 'nosize'}-${type || 'notype'}`}
                                     className={`relative flex items-center p-4 rounded-lg shadow ${cardClass}`}
                                 >
                                     <button
-                                        onClick={() => handleRemove(pid)}
+                                        onClick={() => handleRemove(pid, size, type)}
                                         className={`absolute top-2 right-2 ${iconClass}`}
+                                        aria-label="Remove item"
                                     >
                                         <FaRegTrashAlt />
                                     </button>
@@ -120,39 +128,48 @@ const Cart: React.FC = () => {
                                     <div className="ml-4 flex-1 flex flex-col">
                                         <Link
                                             to={`/productInfo/${pid}`}
-                                            state={{ product }}
+                                            state={{ product, initialSize: size, initialType: type }}
                                             className="text-lg font-bold text-blue-500 hover:underline"
                                         >
                                             {product.title}
                                         </Link>
                                         <Link
                                             to={`/productInfo/${pid}`}
-                                            state={{ product }}
+                                            state={{ product, initialSize: size, initialType: type }}
                                             className="text-sm text-gray-400 hover:underline"
                                         >
                                             {product.description}
                                         </Link>
+
+                                        {/* Show Size and Type */}
+                                        <div className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                                            {size && <span className="mr-4"><strong>Size:</strong> {size}</span>}
+                                            {type && <span><strong>Type:</strong> {type}</span>}
+                                        </div>
+
                                         <div className="mt-2">
                                             {isFabric ? (
                                                 <span className="text-sm font-medium">
-                          Length: {quantity.toFixed(2)} m
-                        </span>
+                                                    Length: {quantity.toFixed(2)} m
+                                                </span>
                                             ) : (
                                                 <div className="flex items-center">
                                                     <button
-                                                        onClick={() => handleDecrease(pid)}
+                                                        onClick={() => handleDecrease(pid, size, type)}
                                                         className={`px-2 py-1 border rounded-l-md ${buttonBgClass} ${buttonTextClass}`}
+                                                        aria-label="Decrease quantity"
                                                     >
                                                         –
                                                     </button>
                                                     <span
                                                         className={`px-3 py-1 border-t border-b ${buttonBgClass} ${buttonTextClass}`}
                                                     >
-                            {quantity}
-                          </span>
+                                                        {quantity}
+                                                    </span>
                                                     <button
-                                                        onClick={() => handleIncrease(pid)}
+                                                        onClick={() => handleIncrease(pid, size, type)}
                                                         className={`px-2 py-1 border rounded-r-md ${buttonBgClass} ${buttonTextClass}`}
+                                                        aria-label="Increase quantity"
                                                     >
                                                         +
                                                     </button>

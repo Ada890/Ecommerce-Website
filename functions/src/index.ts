@@ -13,6 +13,8 @@ const RAZORPAY_WEBHOOK_SECRET = 'l8a9l0a@AD';
 type CartItem = {
     productId: string;
     quantity: number;
+    size?: string;
+    type?: string;
 };
 
 type CreateOrderRequest = {

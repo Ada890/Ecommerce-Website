@@ -44,7 +44,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         }
 
         try {
-            await dispatch(addToCartAsync({ productId: product.id, quantity: 1 })).unwrap();
+            await dispatch(addToCartAsync({
+                productId: product.id,
+                quantity: 1,
+                size: firstSize?.primary,
+                type: firstType,
+            })).unwrap();
+
             toast.success('Product added to cart');
         } catch (err) {
             toast.error((err as string) || 'Failed to add to cart');

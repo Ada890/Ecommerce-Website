@@ -1,34 +1,28 @@
 import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { doc, runTransaction } from 'firebase/firestore';
 import { fireDB } from '@/firebase/FirebaseConfig';
+import { CartEntry } from "@/types/type.ts";
+import {getUid} from "@utility/getUID.ts";
 
-export interface CartEntry {
-    productId: string;
-    quantity: number;
-}
 export type CartState = CartEntry[];
-
 const initialState: CartState = [];
 
-/** Helper to read uid from localStorage or throw */
-function getUid(): string {
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    const uid = user?.uid as string | undefined;
-    if (!uid) {
-        window.location.href = '/login';
-        throw new Error('Redirecting to login page');
-    }
-    return uid;
+function matchesEntry(a: CartEntry, b: { productId: string; size?: string; type?: string }) {
+    return (
+        a.productId === b.productId &&
+        a.size === b.size &&
+        a.type === b.type
+    );
 }
 
 /** 1️⃣ ADD OR INCREMENT */
 export const addToCartAsync = createAsyncThunk<
     CartEntry,
-    { productId: string; quantity: number },
+    { productId: string; quantity: number; size?: string; type?: string },
     { rejectValue: string }
 >(
     'cart/addToCartAsync',
-    async ({ productId, quantity }, { dispatch, rejectWithValue }) => {
+    async ({ productId, quantity, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
         try { uid = getUid(); } catch (e: any) {
             return rejectWithValue(e.message);
@@ -40,7 +34,7 @@ export const addToCartAsync = createAsyncThunk<
                 const snap = await tx.get(userRef);
                 const serverCart: CartState = snap.exists() ? (snap.data().cart as CartState) : [];
 
-                const idx = serverCart.findIndex(e => e.productId === productId);
+                const idx = serverCart.findIndex((e: CartEntry) => matchesEntry(e, { productId, size, type }));
                 const updated: CartState =
                     idx >= 0
                         ? serverCart.map((e, i) =>
@@ -48,13 +42,18 @@ export const addToCartAsync = createAsyncThunk<
                                 ? { ...e, quantity: e.quantity + quantity }
                                 : e
                         )
-                        : [...serverCart, { productId, quantity }];
+                        : [...serverCart, { productId, quantity, size, type }];
 
-                tx.set(userRef, { cart: updated }, { merge: true });
+                const cleanedCart = updated.map(entry =>
+                    Object.fromEntries(Object.entries(entry).filter(([_, v]) => v !== undefined))
+                );
+
+                tx.set(userRef, { cart: cleanedCart }, { merge: true });
+
             });
 
-            dispatch(addOrUpdate({ productId, quantity }));
-            return { productId, quantity };
+            dispatch(addOrUpdate({ productId, quantity, size, type }));
+            return { productId, quantity, size, type };
         } catch (err) {
             console.error(err);
             return rejectWithValue('Failed to add to cart');
@@ -64,12 +63,12 @@ export const addToCartAsync = createAsyncThunk<
 
 /** 2️⃣ INCREMENT */
 export const incrementQuantityAsync = createAsyncThunk<
-    { productId: string },
-    { productId: string },
+    { productId: string; size?: string; type?: string },
+    { productId: string; size?: string; type?: string },
     { rejectValue: string }
 >(
     'cart/incrementQuantityAsync',
-    async ({ productId }, { dispatch, rejectWithValue }) => {
+    async ({ productId, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
         try { uid = getUid(); } catch (e: any) {
             return rejectWithValue(e.message);
@@ -82,15 +81,15 @@ export const incrementQuantityAsync = createAsyncThunk<
                 const serverCart: CartState = snap.exists() ? (snap.data().cart as CartState) : [];
 
                 const updated = serverCart.map(e =>
-                    e.productId === productId
+                    matchesEntry(e, { productId, size, type })
                         ? { ...e, quantity: e.quantity + 1 }
                         : e
                 );
                 tx.set(userRef, { cart: updated }, { merge: true });
             });
 
-            dispatch(increment({ productId }));
-            return { productId };
+            dispatch(increment({ productId, size, type }));
+            return { productId, size, type };
         } catch (err) {
             console.error(err);
             return rejectWithValue('Failed to increment');
@@ -100,12 +99,12 @@ export const incrementQuantityAsync = createAsyncThunk<
 
 /** 3️⃣ DECREMENT (or remove if goes to zero) */
 export const decrementQuantityAsync = createAsyncThunk<
-    { productId: string },
-    { productId: string },
+    { productId: string; size?: string; type?: string },
+    { productId: string; size?: string; type?: string },
     { rejectValue: string }
 >(
     'cart/decrementQuantityAsync',
-    async ({ productId }, { dispatch, rejectWithValue }) => {
+    async ({ productId, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
         try { uid = getUid(); } catch (e: any) {
             return rejectWithValue(e.message);
@@ -116,26 +115,26 @@ export const decrementQuantityAsync = createAsyncThunk<
             await runTransaction(fireDB, async tx => {
                 const snap = await tx.get(userRef);
                 const serverCart: CartState = snap.exists() ? (snap.data().cart as CartState) : [];
-                const entry = serverCart.find(e => e.productId === productId);
+                const entry = serverCart.find(e => matchesEntry(e, { productId, size, type }));
 
                 let updated: CartState;
                 if (!entry) {
                     updated = serverCart;
                 } else if (entry.quantity > 1) {
                     updated = serverCart.map(e =>
-                        e.productId === productId
+                        matchesEntry(e, { productId, size, type })
                             ? { ...e, quantity: e.quantity - 1 }
                             : e
                     );
                 } else {
-                    updated = serverCart.filter(e => e.productId !== productId);
+                    updated = serverCart.filter(e => !matchesEntry(e, { productId, size, type }));
                 }
 
                 tx.set(userRef, { cart: updated }, { merge: true });
             });
 
-            dispatch(decrement({ productId }));
-            return { productId };
+            dispatch(decrement({ productId, size, type }));
+            return { productId, size, type };
         } catch (err) {
             console.error(err);
             return rejectWithValue('Failed to decrement');
@@ -145,12 +144,12 @@ export const decrementQuantityAsync = createAsyncThunk<
 
 /** 4️⃣ REMOVE ENTIRELY */
 export const removeFromCartAsync = createAsyncThunk<
-    { productId: string },
-    { productId: string },
+    { productId: string; size?: string; type?: string },
+    { productId: string; size?: string; type?: string },
     { rejectValue: string }
 >(
     'cart/removeFromCartAsync',
-    async ({ productId }, { dispatch, rejectWithValue }) => {
+    async ({ productId, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
         try { uid = getUid(); } catch (e: any) {
             return rejectWithValue(e.message);
@@ -161,13 +160,13 @@ export const removeFromCartAsync = createAsyncThunk<
             await runTransaction(fireDB, async tx => {
                 const snap = await tx.get(userRef);
                 const serverCart: CartState = snap.exists() ? (snap.data().cart as CartState) : [];
-                const updated = serverCart.filter(e => e.productId !== productId);
+                const updated = serverCart.filter(e => !matchesEntry(e, { productId, size, type }));
 
                 tx.set(userRef, { cart: updated }, { merge: true });
             });
 
-            dispatch(remove({ productId }));
-            return { productId };
+            dispatch(remove({ productId, size, type }));
+            return { productId, size, type };
         } catch (err) {
             console.error(err);
             return rejectWithValue('Failed to remove');
@@ -186,29 +185,32 @@ const cartSlice = createSlice({
     initialState,
     reducers: {
         addOrUpdate: (state, action: PayloadAction<CartEntry>) => {
-            const { productId, quantity } = action.payload;
-            const existing = state.find(e => e.productId === productId);
+            const { productId, quantity, size, type } = action.payload;
+            const existing = state.find((e: CartEntry) => matchesEntry(e, { productId, size, type }));
             if (existing) {
                 existing.quantity += quantity;
             } else {
-                state.push({ productId, quantity });
+                state.push({ productId, quantity, size, type });
             }
         },
-        increment: (state, action: PayloadAction<{ productId: string }>) => {
-            const e = state.find(i => i.productId === action.payload.productId);
+        increment: (state, action: PayloadAction<{ productId: string; size?: string; type?: string }>) => {
+            const { productId, size, type } = action.payload;
+            const e = state.find((e: CartEntry) => matchesEntry(e, { productId, size, type }));
             if (e) e.quantity += 1;
         },
-        decrement: (state, action: PayloadAction<{ productId: string }>) => {
-            const e = state.find(i => i.productId === action.payload.productId);
-            if (!e) return;
-            if (e.quantity > 1) {
-                e.quantity -= 1;
+        decrement: (state, action: PayloadAction<{ productId: string; size?: string; type?: string }>) => {
+            const { productId, size, type } = action.payload;
+            const idx = state.findIndex((e: CartEntry) => matchesEntry(e, { productId, size, type }));
+            if (idx === -1) return;
+            if (state[idx].quantity > 1) {
+                state[idx].quantity -= 1;
             } else {
-                return state.filter(i => i.productId !== action.payload.productId);
+                state.splice(idx, 1);
             }
         },
-        remove: (state, action: PayloadAction<{ productId: string }>) => {
-            return state.filter(i => i.productId !== action.payload.productId);
+        remove: (state, action: PayloadAction<{ productId: string; size?: string; type?: string }>) => {
+            const { productId, size, type } = action.payload;
+            return state.filter((e: CartEntry) => !matchesEntry(e, { productId, size, type }));
         },
     },
     extraReducers: builder => {

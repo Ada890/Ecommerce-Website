@@ -115,8 +115,9 @@ const UpdateProduct: React.FC = () => {
             toast.success('Product updated successfully!', { id: toastId });
             await loadProducts();
             navigate('/dashboard');
-        } catch {
-            toast.error('Failed to update product.', { id: toastId });
+        } catch(err) {
+            console.error('❌ updateDoc error:', err);
+            toast.error((err as Error).message || 'Failed to update product.', { id: toastId });
         }
     };
 

@@ -143,9 +143,25 @@ export interface Section {
     tag: string;
 }
 
+export interface CartEntry {
+    productId: string;
+    quantity: number;
+    size?: string;
+    type?: string;
+}
+
 export interface EnrichedCartItem {
     product: Product;
     quantity: number;
+    size?: string;
+    type?: string;
+}
+
+export interface ShippingInfo {
+    name: string;
+    address: string;
+    pincode: string;
+    mobile: string;
 }
 
 
@@ -198,11 +214,6 @@ interface RazorpayError {
     reason: string;
     metadata: Record<string, any>;
 }
-
-export interface PaymentFailedPayload {
-    error: RazorpayError;
-}
-
 
 export interface PaymentFailedPayload {
     error: RazorpayError;

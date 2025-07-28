@@ -9,11 +9,8 @@ import toast from 'react-hot-toast';
 import { STORE_NAME } from '@constants/constants';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
-import {Product} from "@/types/type.ts";
+import type {ShippingInfo, CreateOrderResponse, PaymentFailedPayload, EnrichedCartItem} from "@/types/type.ts";
 
-interface ShippingInfo { name: string; address: string; pincode: string; mobile: string; }
-interface CreateOrderResponse { orderId: string; amount: number; currency: string; }
-interface PaymentFailedPayload { error: { code: string; description: string }; }
 
 declare global { interface Window { Razorpay: any } }
 
@@ -39,14 +36,24 @@ const CheckoutPage: React.FC = () => {
     const enriched = cart
         .map(entry => {
             const prod = products.find(p => p.id === entry.productId);
-            return prod ? { product: prod, quantity: entry.quantity } : null;
+            if (!prod) return null;
+
+            const enrichedItem: EnrichedCartItem = {
+                product: prod,
+                quantity: entry.quantity,
+            };
+            // Add size only if defined, this keeps property optional
+            if (entry.size !== undefined) enrichedItem.size = entry.size;
+            if (entry.type !== undefined) enrichedItem.type = entry.type;
+
+            return enrichedItem;
         })
-        .filter((x): x is { product: Product; quantity: number } => !!x);
+        .filter((x): x is EnrichedCartItem => x !== null);
+
 
 
     const totalItems = enriched.reduce((sum, e) => sum + e.quantity, 0);
-    const totalAmount = enriched.reduce((sum, o) => sum + o.razorpayOrder.amount, 0);
-
+    const totalAmount = enriched.reduce((sum, o) => sum + (o.product.price * o.quantity), 0);
     // Form state
     const [form, setForm] = useState<ShippingInfo>({ name: '', address: '', pincode: '', mobile: '' });
     const [errors, setErrors] = useState<Record<keyof ShippingInfo, string>>({ name: '', address: '', pincode: '', mobile: '' });
@@ -123,15 +130,27 @@ const CheckoutPage: React.FC = () => {
         try {
             await loadRazorpaySDK();
             const functions = getFunctions();
-            const fn = httpsCallable<{ amount: number; userId: string; cartTotalItems: number; cartSnapshot: { productId: string; quantity: number }[] }, CreateOrderResponse>(functions, 'createRazorpayOrder');
+            const fn = httpsCallable<{
+                amount: number;
+                userId: string;
+                cartTotalItems: number;
+                cartSnapshot: { productId: string; quantity: number }[]
+            },
+            CreateOrderResponse>(functions, 'createRazorpayOrder');
             const user = JSON.parse(localStorage.getItem('user') || '{}');
 
             const { data } = await fn({
                 amount: totalAmount,
                 userId: user.uid,
                 cartTotalItems: totalItems,
-                cartSnapshot: cart.map(i => ({ productId: i.productId, quantity: i.quantity })),
+                cartSnapshot: cart.map(i => ({
+                    productId: i.productId,
+                    quantity: i.quantity,
+                    size: i.size,
+                    type: i.type,
+                })),
             });
+
 
             const options = {
                 key: import.meta.env.VITE_RAZORPAY_KEY_ID!,

@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import MyContext from '@context/myContext';
-import { OrderWithId } from '@/types/type';
+import {CartEntry, OrderWithId} from '@/types/type';
 import { AiOutlineClose } from 'react-icons/ai';
 import DummyProduct from '@assets/DummyProduct.png';
 
@@ -21,7 +21,7 @@ const OrderDetailsModal: React.FC<{ order: OrderWithId; onClose: () => void }> =
 
     // Firestore structure: cartSnapshot is directly on razorpayOrder
     const rawSnapshot = razorpayOrder.cartSnapshot;
-    let items: { productId: string; quantity: number }[] = [];
+    let items: CartEntry[] = [];
 
     try {
         items = typeof rawSnapshot === 'string'
@@ -48,7 +48,7 @@ const OrderDetailsModal: React.FC<{ order: OrderWithId; onClose: () => void }> =
                     onClick={onClose}
                     className="absolute top-3 right-3 p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full"
                 >
-                    <AiOutlineClose size={20} />
+                    <AiOutlineClose size={20}/>
                 </button>
 
                 <h2 className="text-xl font-bold mb-4">Order Details</h2>
@@ -74,20 +74,23 @@ const OrderDetailsModal: React.FC<{ order: OrderWithId; onClose: () => void }> =
                     {items.length === 0 ? (
                         <p className="text-gray-500 text-sm">No items found in this order.</p>
                     ) : (
-                        items.map(({ productId, quantity }) => {
+                        items.map(({productId, quantity, size, type}) => {  // <-- destructure size, type
                             const product = products.find(p => p.id === productId);
                             if (!product) {
                                 return (
-                                    <li key={productId} className="text-sm text-red-500">
+                                    <li key={`${productId}-${size ?? 'default'}-${type ?? 'default'}`}
+                                        className="text-sm text-red-500">
                                         Unknown product × {quantity}
+                                        {size && `, Size: ${size}`}
+                                        {type && `, Type: ${type}`}
                                     </li>
                                 );
                             }
                             return (
-                                <li key={productId}>
+                                <li key={`${productId}-${size ?? 'default'}-${type ?? 'default'}`}>
                                     <Link
                                         to={`/productInfo/${product.id}`}
-                                        state={{ product }}
+                                        state={{product}}
                                         className="flex items-center space-x-3 hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded"
                                     >
                                         <img
@@ -99,6 +102,8 @@ const OrderDetailsModal: React.FC<{ order: OrderWithId; onClose: () => void }> =
                                             <p className="font-medium truncate">{product.title}</p>
                                             <p className="text-xs text-gray-500 dark:text-gray-400">
                                                 Qty: {quantity}
+                                                {size && `, Size: ${size}`}
+                                                {type && `, Type: ${type}`}
                                             </p>
                                         </div>
                                     </Link>
@@ -107,6 +112,7 @@ const OrderDetailsModal: React.FC<{ order: OrderWithId; onClose: () => void }> =
                         })
                     )}
                 </ul>
+
 
                 <div className="space-y-2 text-sm">
                     <p>

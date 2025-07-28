@@ -33,6 +33,7 @@
       "@pages/*": ["src/pages/*"],
       "@redux/*": ["src/redux/*"],
       "@constants/*": ["src/constants/*"],
+      "@utility/*": ["src/utility/*"],
       "@services/*": ["src/services/*"],
       "@hooks/*": ["src/hooks/*"],
       "@/types/*": ["src/types/*"]
