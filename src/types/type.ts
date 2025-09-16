@@ -1,12 +1,20 @@
 import { IconType } from 'react-icons';
 import { FieldValue } from 'firebase/firestore';
 import type { Timestamp } from 'firebase/firestore';
+import {ReactNode} from "react";
 
 export interface MyContextType {
     mode: string;
     toggleMode: () => void
     products: Product[];
     loadProducts: () => Promise<void>;
+}
+
+export type ShowOn = 'always' | 'mobile' | 'desktop';
+
+export interface LayoutProps {
+    children: ReactNode;
+    showOn?: ShowOn;
 }
 
 export type Unit = 'meter' | 'feet' | 'inch' | 'gram' | 'piece'

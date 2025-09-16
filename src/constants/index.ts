@@ -189,3 +189,7 @@ export const productOptions: ProductOptions = {
         ],
     },
 }
+
+
+export const DEFAULT_NUMBER = '9353571832';
+export const DEFAULT_MESSAGE = 'Hi, I have a query about your products.';
