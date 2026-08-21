@@ -28,7 +28,7 @@ export function useStorageUpload(pathPrefix: string = '') {
                         setProgress(null);
                         resolve(url);
                     } catch (e) {
-                        reject(e);
+                        reject(e instanceof Error ? e : new Error('Upload failed'));
                     }
                 }
             );
