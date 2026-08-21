@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /add-product
+Disallow: /update-product
+
+Sitemap: https://navbharat-khadi.web.app/sitemap.xml
