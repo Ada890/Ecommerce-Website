@@ -13,9 +13,12 @@ import {
 } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
 import type { EnrichedCartItem } from '@/types/type';
+import { Button } from '@/components/ui/Button';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Cart: React.FC = () => {
-    const { mode, products } = useContext(MyContext);
+    usePageMeta('Your Cart — NavBharat Khadi', 'Review your selected khadi products before checkout.');
+    const { products } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
     const cartEntries = useSelector((state: RootState) => state.cart);
@@ -41,24 +44,21 @@ const Cart: React.FC = () => {
     if (enriched.length === 0) {
         return (
             <Layout>
-                <div className="w-full h-[60vh] flex flex-col items-center justify-center">
-                    <FaShoppingCart className="text-6xl text-gray-400" />
-                    <p className="mt-4 text-xl text-gray-500">Your cart is empty!</p>
-                    <Link to="/allproducts">
-                        <button className="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md">
-                            Shop Products
-                        </button>
+                <div className="texture-weave flex h-[70vh] w-full flex-col items-center justify-center px-4 text-center">
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-surface-raised shadow-card">
+                        <FaShoppingCart className="text-3xl text-content-muted" />
+                    </span>
+                    <h1 className="mt-6 font-display text-2xl font-semibold text-content-strong">Your cart is empty</h1>
+                    <p className="mt-2 max-w-sm text-content-muted">
+                        Handwoven shirts, kurtas and fabrics are waiting for you.
+                    </p>
+                    <Link to="/allproducts" className="mt-6">
+                        <Button size="lg">Shop Products</Button>
                     </Link>
                 </div>
             </Layout>
         );
     }
-
-    // Theme-based classes
-    const cardClass       = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
-    const buttonBgClass   = mode === 'dark' ? 'bg-gray-800'        : 'bg-white';
-    const buttonTextClass = mode === 'dark' ? 'text-white'         : 'text-gray-900';
-    const iconClass       = mode === 'dark' ? 'text-gray-300 hover:text-red-500' : 'text-gray-500 hover:text-red-500';
 
     // Handlers now accept size and type as well
     const handleIncrease = async (productId: string, size?: string, type?: string) => {
@@ -96,10 +96,14 @@ const Cart: React.FC = () => {
 
     return (
         <Layout>
-            <div className="max-w-4xl mx-auto p-4">
-                <div className="flex flex-col md:flex-row gap-4 md:gap-8">
+            <div className="mx-auto max-w-5xl p-4 sm:p-6">
+                <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-content-strong sm:text-3xl">
+                    Your Cart <span className="text-lg font-normal text-content-muted">({totalItemsLabel(enriched.length)})</span>
+                </h1>
+
+                <div className="flex flex-col gap-6 md:flex-row md:gap-8">
                     {/* Cart Items */}
-                    <div className="w-full md:w-2/3 space-y-4">
+                    <ul className="w-full space-y-4 md:w-2/3">
                         {enriched.map(item => {
                             const { product, quantity, size, type } = item;
                             const pid      = product.id!;
@@ -107,14 +111,14 @@ const Cart: React.FC = () => {
                             const isFabric = product.category === 'Fabrics';
 
                             return (
-                                <div
+                                <li
                                     key={`${pid}-${size || 'nosize'}-${type || 'notype'}`}
-                                    className={`relative flex items-center p-4 rounded-lg shadow ${cardClass}`}
+                                    className="relative flex items-center gap-4 rounded-card border border-line bg-surface-raised p-4 shadow-card transition-shadow hover:shadow-card-hover"
                                 >
                                     <button
                                         onClick={() => handleRemove(pid, size, type)}
-                                        className={`absolute top-2 right-2 ${iconClass}`}
-                                        aria-label="Remove item"
+                                        aria-label={`Remove ${product.title} from cart`}
+                                        className="absolute right-2 top-2 rounded-full p-1.5 text-content-muted transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/60"
                                     >
                                         <FaRegTrashAlt />
                                     </button>
@@ -122,105 +126,105 @@ const Cart: React.FC = () => {
                                     <img
                                         src={imageUrl}
                                         alt={product.title}
-                                        className="w-24 h-24 object-cover rounded-md"
+                                        loading="lazy"
+                                        className="h-24 w-24 shrink-0 rounded-xl border border-line bg-khadi-100 object-cover dark:bg-charcoal-900"
                                     />
 
-                                    <div className="ml-4 flex-1 flex flex-col">
+                                    <div className="flex min-w-0 flex-1 flex-col pr-6">
                                         <Link
                                             to={`/productInfo/${pid}`}
                                             state={{ product, initialSize: size, initialType: type }}
-                                            className="text-lg font-bold text-blue-500 hover:underline"
+                                            className="truncate font-display font-semibold text-accent hover:underline"
                                         >
                                             {product.title}
                                         </Link>
-                                        <Link
-                                            to={`/productInfo/${pid}`}
-                                            state={{ product, initialSize: size, initialType: type }}
-                                            className="text-sm text-gray-400 hover:underline"
-                                        >
-                                            {product.description}
-                                        </Link>
+                                        <p className="line-clamp-1 text-sm text-content-muted">{product.description}</p>
 
-                                        {/* Show Size and Type */}
-                                        <div className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                                            {size && <span className="mr-4"><strong>Size:</strong> {size}</span>}
-                                            {type && <span><strong>Type:</strong> {type}</span>}
-                                        </div>
+                                        {(size || type) && (
+                                            <div className="mt-1 text-sm text-content-muted">
+                                                {size && <span className="mr-3"><strong>Size:</strong> {size}</span>}
+                                                {type && <span><strong>Type:</strong> {type}</span>}
+                                            </div>
+                                        )}
 
-                                        <div className="mt-2">
+                                        <div className="mt-2.5 flex items-center gap-3">
                                             {isFabric ? (
-                                                <span className="text-sm font-medium">
+                                                <span className="text-sm font-medium text-content">
                                                     Length: {quantity.toFixed(2)} m
                                                 </span>
                                             ) : (
-                                                <div className="flex items-center">
+                                                <div className="inline-flex items-stretch overflow-hidden rounded-lg border border-line">
                                                     <button
                                                         onClick={() => handleDecrease(pid, size, type)}
-                                                        className={`px-2 py-1 border rounded-l-md ${buttonBgClass} ${buttonTextClass}`}
                                                         aria-label="Decrease quantity"
+                                                        className="px-3 py-1 text-content-strong transition-colors hover:bg-surface-alt disabled:opacity-40"
+                                                        disabled={quantity <= 1}
                                                     >
-                                                        –
+                                                        &ndash;
                                                     </button>
-                                                    <span
-                                                        className={`px-3 py-1 border-t border-b ${buttonBgClass} ${buttonTextClass}`}
-                                                    >
+                                                    <span aria-live="polite" className="border-x border-line px-3.5 py-1 text-sm font-semibold text-content-strong">
                                                         {quantity}
                                                     </span>
                                                     <button
                                                         onClick={() => handleIncrease(pid, size, type)}
-                                                        className={`px-2 py-1 border rounded-r-md ${buttonBgClass} ${buttonTextClass}`}
                                                         aria-label="Increase quantity"
+                                                        className="px-3 py-1 text-content-strong transition-colors hover:bg-surface-alt"
                                                     >
                                                         +
                                                     </button>
                                                 </div>
                                             )}
+                                            <span className="text-base font-bold text-content-strong">
+                                                ₹{(product.price * quantity).toLocaleString('en-IN')}
+                                            </span>
                                         </div>
                                     </div>
-
-                                    <div className="absolute bottom-2 right-4 text-lg font-bold">
-                                        ₹{(product.price * quantity).toLocaleString('en-IN')}
-                                    </div>
-                                </div>
+                                </li>
                             );
                         })}
-                    </div>
+                    </ul>
 
                     {/* Order Summary */}
-                    <div className="w-full md:w-1/3 self-start">
-                        <div className={`p-4 rounded-lg shadow ${cardClass}`}>
-                            <h2 className="text-xl font-bold mb-4">Order Summary</h2>
-                            <div className="space-y-2 text-sm">
+                    <aside className="h-fit w-full md:sticky md:top-24 md:w-1/3" aria-label="Order summary">
+                        <div className="rounded-card border border-line bg-surface-raised p-6 shadow-card">
+                            <h2 className="font-display text-xl font-bold text-content-strong">Order Summary</h2>
+                            <dl className="mt-4 space-y-2.5 text-sm">
                                 <div className="flex justify-between">
-                                    <span>Original Price</span>
-                                    <span>₹ {originalPrice.toLocaleString('en-IN')}</span>
-                                </div>
-                                <div className="flex justify-between">
-                                    <span>Tax (10%)</span>
-                                    <span>₹ {tax.toLocaleString('en-IN')}</span>
+                                    <dt className="text-content-muted">Subtotal</dt>
+                                    <dd className="font-medium">₹{originalPrice.toLocaleString('en-IN')}</dd>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span>Discount (5%)</span>
-                                    <span>- ₹ {discount.toLocaleString('en-IN')}</span>
+                                    <dt className="text-content-muted">GST (10%)</dt>
+                                    <dd className="font-medium">₹{tax.toLocaleString('en-IN')}</dd>
                                 </div>
-                                <hr className="my-2 border-gray-300" />
-                                <div className="flex justify-between text-base font-bold">
-                                    <span>Total</span>
-                                    <span>₹ {total.toLocaleString('en-IN')}</span>
+                                <div className="flex justify-between">
+                                    <dt className="text-content-muted">Discount (5%)</dt>
+                                    <dd className="font-medium text-green-600 dark:text-green-400">&minus; ₹{discount.toLocaleString('en-IN')}</dd>
                                 </div>
-                            </div>
-                            <button
-                                onClick={() => navigate('/checkout')}
-                                className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md"
-                            >
+                                <hr className="my-2 border-line" />
+                                <div className="flex justify-between text-base font-bold text-content-strong">
+                                    <dt>Total</dt>
+                                    <dd>₹{total.toLocaleString('en-IN')}</dd>
+                                </div>
+                            </dl>
+                            <Button onClick={() => navigate('/checkout')} size="lg" className="mt-5 w-full">
                                 Proceed to Checkout
-                            </button>
+                            </Button>
+                            <p className="mt-3 text-center text-xs text-content-muted">
+                                Secure payment via Razorpay · Free returns within 10 days
+                            </p>
                         </div>
-                    </div>
+                    </aside>
                 </div>
             </div>
         </Layout>
     );
 };
 
+function totalItemsLabel(lines: number): string {
+    return `${lines} item${lines === 1 ? '' : 's'}`;
+}
+
 export default Cart;
+
+

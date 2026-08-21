@@ -4,8 +4,10 @@ import { FaBoxOpen } from 'react-icons/fa';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
 import { ProductCard } from '@components/ProductCard';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Category: React.FC = () => {
+    usePageMeta('Collections — NavBharat Khadi', 'Explore khadi collections by category.');
     const { category, subCategory } = useParams<{ category: string; subCategory?: string }>();
     const { products, mode } = useContext(MyContext);
 
@@ -69,3 +71,5 @@ const Category: React.FC = () => {
 };
 
 export default Category;
+
+

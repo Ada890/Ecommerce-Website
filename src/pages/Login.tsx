@@ -1,28 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
+import bgImage from '@assets/bg_2_opt.jpg';
 import {auth, fireDB} from '@/firebase/FirebaseConfig.tsx';
 import { doc, getDoc } from 'firebase/firestore';
 import {setCart} from "@redux/cartSlice.tsx";
 import {useDispatch} from "react-redux";
 import type {AppDispatch} from "@redux/store.tsx";
+import type { CartState } from '@redux/cartSlice';
+import { Button } from '@/components/ui/Button';
+import { Input, FieldLabel } from '@/components/ui/Input';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Login: React.FC = () => {
+    usePageMeta('Login — NavBharat Khadi', 'Log in to your NavBharat Khadi account.');
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [showPassword, setShowPassword] = useState<boolean>(false);
+    const [submitting, setSubmitting] = useState(false);
     const navigate = useNavigate();
     const dispatch = useDispatch<AppDispatch>();
-
-    useEffect(() => {
-        const user = localStorage.getItem('user');
-        if (user) {
-            navigate('/');
-        }
-    }, []);
 
     const togglePasswordVisibility = () => {
         setShowPassword(prev => !prev);
@@ -31,18 +31,14 @@ const Login: React.FC = () => {
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        toast.promise(
-            signInWithEmailAndPassword(auth, email, password),
-            {
-                loading: 'Logging in...',
-                success: 'Logged in successfully',
-                error: () => 'Invalid credentials',
-            }
-        ).then(async (userCredential) => {
+        setSubmitting(true);
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
             const userDocRef = doc(fireDB, "users", userCredential.user.uid);
             const userSnap = await getDoc(userDocRef);
             const serverCart = userSnap.exists() && Array.isArray(userSnap.data().cart)
-                ? userSnap.data().cart : [];
+                ? (userSnap.data().cart as CartState) : [];
             dispatch(setCart(serverCart));
             const role = userSnap.exists() && userSnap.data().role ? userSnap.data().role : 'user';
             const persistedMode = localStorage.getItem('mode') ?? 'light';
@@ -55,79 +51,85 @@ const Login: React.FC = () => {
                 mode: persistedMode,
             };
             localStorage.setItem('user', JSON.stringify(userData));
-            // console.log(userData);
 
             setEmail('');
             setPassword('');
             navigate('/');
-        }).catch((error: any) => {
-            console.log('Login Error:', error);
-        });
+        } catch {
+            toast.error('Invalid email or password');
+        } finally {
+            setSubmitting(false);
+        }
     };
 
 
     return (
-        <div className="min-h-screen flex items-center justify-center py-12 px-4
-                        bg-[url('/src/assets/bg_2.jpg')] bg-cover bg-center">
-            <div className="w-full max-w-sm bg-blue-950/70 p-6 rounded shadow-md backdrop-blur-md mx-auto">
-                <div className="flex justify-center mb-4">
-                    <img src={logo} alt="Logo" className="h-12 w-auto" />
+        <div className="relative flex min-h-screen items-center justify-center bg-charcoal-950 px-4 py-12">
+            {/* Backdrop */}
+            <img
+                src={bgImage}
+                alt=""
+                aria-hidden
+                className="absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-charcoal-950/60 via-charcoal-950/40 to-charcoal-950/80" />
+
+            <div className="relative mx-auto w-full max-w-md rounded-card border border-white/10 bg-charcoal-900/80 p-8 shadow-2xl backdrop-blur-xl">
+                <div className="mb-6 flex flex-col items-center">
+                    <span className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-khadi-100 ring-2 ring-sindoor-500/70">
+                        <img src={logo} alt="" width={64} height={64} className="h-full w-full object-cover" />
+                    </span>
+                    <h1 className="font-display text-2xl font-bold text-khadi-50">Welcome back</h1>
+                    <p className="mt-1 text-sm text-khadi-400">Log in to continue your khadi journey</p>
                 </div>
 
-                <h2 className="text-2xl font-bold text-center text-white mb-6">Login</h2>
-
-                <form onSubmit={handleLogin} className="space-y-4">
-                    {/* Email */}
+                <form onSubmit={handleLogin} className="space-y-5" noValidate>
                     <div>
-                        <label htmlFor="email" className="block text-gray-300 mb-2">Email</label>
-                        <input
+                        <FieldLabel htmlFor="email">Email</FieldLabel>
+                        <Input
                             type="email"
                             id="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your email"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
+                            placeholder="you@example.com"
+                            autoComplete="email"
                             required
+                            className="border-white/10 bg-white/95 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95"
                         />
                     </div>
 
-                    {/* Password */}
-                    <div className="relative mb-4">
-                        <label htmlFor="password" className="block text-gray-300 mb-2">Password</label>
-                        <div className="flex items-center relative">
-                            <input
+                    <div>
+                        <FieldLabel htmlFor="password">Password</FieldLabel>
+                        <div className="relative">
+                            <Input
                                 type={showPassword ? 'text' : 'password'}
                                 id="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Enter your password"
-                                className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black pr-12"
+                                autoComplete="current-password"
                                 required
+                                className="border-white/10 bg-white/95 pr-12 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95"
                             />
-                            <span
-                                className="absolute right-3 cursor-pointer flex items-center justify-center h-full"
+                            <button
+                                type="button"
                                 onClick={togglePasswordVisibility}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-charcoal-800 transition-colors hover:text-charcoal-950"
                             >
-                                {showPassword ? (
-                                    <FiEyeOff className="text-gray-600" size={22} />
-                                ) : (
-                                    <FiEye className="text-gray-600" size={22} />
-                                )}
-                            </span>
+                                {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+                            </button>
                         </div>
                     </div>
 
-                    <button
-                        type="submit"
-                        className="w-full bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 transition-colors"
-                    >
+                    <Button type="submit" loading={submitting} size="lg" className="w-full">
                         Login
-                    </button>
+                    </Button>
                 </form>
 
-                <p className="text-center text-gray-300 mt-4">
-                    Don't have an account?{' '}
-                    <Link to="/signup" className="text-blue-300 hover:underline">
+                <p className="mt-6 text-center text-sm text-khadi-300">
+                    Don&apos;t have an account?{' '}
+                    <Link to="/signup" className="font-semibold text-sindoor-400 hover:text-sindoor-300 hover:underline">
                         Sign Up
                     </Link>
                 </p>
@@ -137,3 +139,7 @@ const Login: React.FC = () => {
 };
 
 export default Login;
+
+
+
+

@@ -9,10 +9,18 @@ import toast from 'react-hot-toast';
 import { STORE_NAME } from '@constants/constants';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
+import { Button } from '@/components/ui/Button';
+import { Input, Textarea, FieldLabel, FieldError } from '@/components/ui/Input';
 import type {ShippingInfo, CreateOrderResponse, PaymentFailedPayload, EnrichedCartItem} from "@/types/type.ts";
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 
-declare global { interface Window { Razorpay: any } }
+interface RazorpayCheckout {
+    open: () => void;
+    on: (event: string, callback: (payload: PaymentFailedPayload) => void) => void;
+}
+
+declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckout } }
 
 async function loadRazorpaySDK(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -27,11 +35,11 @@ async function loadRazorpaySDK(): Promise<void> {
 }
 
 const CheckoutPage: React.FC = () => {
-    const { mode, products } = useContext(MyContext);
+    usePageMeta('Secure Checkout — NavBharat Khadi', 'Complete your order with secure Razorpay payment.');
+    const { products } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
     const cart = useSelector((state: RootState) => state.cart);
-    console.log('Cart contents:', cart);
 
     const enriched = cart
         .map(entry => {
@@ -50,23 +58,12 @@ const CheckoutPage: React.FC = () => {
         })
         .filter((x): x is EnrichedCartItem => x !== null);
 
-
-
     const totalItems = enriched.reduce((sum, e) => sum + e.quantity, 0);
     const totalAmount = enriched.reduce((sum, o) => sum + (o.product.price * o.quantity), 0);
     // Form state
     const [form, setForm] = useState<ShippingInfo>({ name: '', address: '', pincode: '', mobile: '' });
     const [errors, setErrors] = useState<Record<keyof ShippingInfo, string>>({ name: '', address: '', pincode: '', mobile: '' });
     const [loading, setLoading] = useState(false);
-
-    // Classes based on mode
-    const bgClass = mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900';
-    const inputClass = mode === 'dark'
-        ? 'bg-gray-700 text-white border-gray-600'
-        : 'bg-gray-100 text-gray-900 border-gray-300';
-    const buttonClass = mode === 'dark'
-        ? 'bg-blue-600 hover:bg-blue-700 text-white'
-        : 'bg-blue-500 hover:bg-blue-600 text-white';
 
     // Validation
     const validate = (): boolean => {
@@ -84,7 +81,7 @@ const CheckoutPage: React.FC = () => {
         setErrors({ ...errors, [field]: '' });
     };
 
-    const onPaymentSuccess = async (data: CreateOrderResponse) => {
+    const onPaymentSuccess = (data: CreateOrderResponse) => {
         const db = getFirestore();
         const orderRef = doc(db, 'orders', data.orderId);
 
@@ -134,7 +131,8 @@ const CheckoutPage: React.FC = () => {
                 amount: number;
                 userId: string;
                 cartTotalItems: number;
-                cartSnapshot: { productId: string; quantity: number }[]
+                cartSnapshot: { productId: string; quantity: number; size?: string; type?: string }[];
+                shipping: ShippingInfo;
             },
             CreateOrderResponse>(functions, 'createRazorpayOrder');
             const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -149,6 +147,7 @@ const CheckoutPage: React.FC = () => {
                     size: i.size,
                     type: i.type,
                 })),
+                shipping: form,
             });
 
 
@@ -162,14 +161,19 @@ const CheckoutPage: React.FC = () => {
                 handler: () => onPaymentSuccess(data),
                 modal: { ondismiss: () => setLoading(false) },
                 prefill: { name: form.name, contact: form.mobile },
-                theme: { color: '#3399cc' },
+                theme: { color: '#3b4a8c' },
             };
 
+            if (!window.Razorpay) {
+                toast.error('Payment SDK failed to load. Please refresh and try again.');
+                setLoading(false);
+                return;
+            }
             const rzp = new window.Razorpay(options);
             rzp.on('payment.failed', (f: PaymentFailedPayload) => onPaymentFailure(f));
             rzp.open();
-        } catch (err: any) {
-            toast.error(err.message || 'Could not start payment');
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Could not start payment');
             setLoading(false);
         }
     };
@@ -177,69 +181,49 @@ const CheckoutPage: React.FC = () => {
 
     return (
         <Layout>
-            <div className={`max-w-lg w-full mx-auto mt-6 px-4 sm:px-6 md:px-8 py-6 rounded-2xl shadow-md ${bgClass}`}>
-                <h1 className="text-2xl sm:text-3xl font-bold mb-6 text-center">Shipping & Payment</h1>
+            <div className="mx-auto mt-2 w-full max-w-2xl px-4 py-8 sm:px-0">
+                <div className="rounded-card border border-line bg-surface-raised shadow-card">
+                    <div className="border-b border-line bg-surface-alt px-6 py-5 sm:px-8 rounded-t-card">
+                        <h1 className="font-display text-2xl font-bold tracking-tight text-content-strong">Shipping &amp; Payment</h1>
+                        <p className="mt-1 text-sm text-content-muted">
+                            {totalItems} item{totalItems === 1 ? '' : 's'} · <span className="font-semibold text-content-strong">₹{totalAmount.toLocaleString('en-IN')}</span>
+                        </p>
+                    </div>
 
-                {/* Name */}
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Full Name</label>
-                    <input
-                        type="text"
-                        value={form.name}
-                        onChange={handleChange('name')}
-                        className={`w-full p-3 border rounded-xl outline-none focus:ring-2 transition-all duration-200 ${inputClass}`}
-                        placeholder="Your Name"
-                    />
-                    {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                    <div className="space-y-5 p-6 sm:p-8">
+                        <div>
+                            <FieldLabel htmlFor="checkout-name">Full Name</FieldLabel>
+                            <Input id="checkout-name" type="text" value={form.name} onChange={handleChange('name')} placeholder="Your Name" autoComplete="name" />
+                            <FieldError message={errors.name} />
+                        </div>
+
+                        <div>
+                            <FieldLabel htmlFor="checkout-address">Delivery Address</FieldLabel>
+                            <Textarea id="checkout-address" value={form.address} onChange={handleChange('address')} placeholder="House no., street, city, state" rows={3} autoComplete="street-address" />
+                            <FieldError message={errors.address} />
+                        </div>
+
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <FieldLabel htmlFor="checkout-pincode">Pincode</FieldLabel>
+                                <Input id="checkout-pincode" type="text" inputMode="numeric" maxLength={6} value={form.pincode} onChange={handleChange('pincode')} placeholder="6-digit PIN" autoComplete="postal-code" />
+                                <FieldError message={errors.pincode} />
+                            </div>
+                            <div>
+                                <FieldLabel htmlFor="checkout-mobile">Mobile Number</FieldLabel>
+                                <Input id="checkout-mobile" type="tel" value={form.mobile} onChange={handleChange('mobile')} placeholder="+91XXXXXXXXXX" autoComplete="tel" />
+                                <FieldError message={errors.mobile} />
+                            </div>
+                        </div>
+
+                        <Button onClick={handleSubmit} disabled={loading} loading={loading} size="lg" className="w-full">
+                            {loading ? 'Processing…' : `Pay ₹${totalAmount.toLocaleString('en-IN')}`}
+                        </Button>
+                        <p className="text-center text-xs text-content-muted">
+                            Payments are processed securely by Razorpay. We never store your card details.
+                        </p>
+                    </div>
                 </div>
-
-                {/* Address */}
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Address</label>
-                    <textarea
-                        value={form.address}
-                        onChange={handleChange('address')}
-                        className={`w-full p-3 border rounded-xl outline-none focus:ring-2 transition-all duration-200 ${inputClass}`}
-                        placeholder="Full Delivery Address"
-                        rows={3}
-                    />
-                    {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
-                </div>
-
-                {/* Pincode */}
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Pincode</label>
-                    <input
-                        type="text"
-                        value={form.pincode}
-                        onChange={handleChange('pincode')}
-                        className={`w-full p-3 border rounded-xl outline-none focus:ring-2 transition-all duration-200 ${inputClass}`}
-                        placeholder="6-digit PIN"
-                    />
-                    {errors.pincode && <p className="text-red-500 text-sm mt-1">{errors.pincode}</p>}
-                </div>
-
-                {/* Mobile */}
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Mobile Number</label>
-                    <input
-                        type="text"
-                        value={form.mobile}
-                        onChange={handleChange('mobile')}
-                        className={`w-full p-3 border rounded-xl outline-none focus:ring-2 transition-all duration-200 ${inputClass}`}
-                        placeholder="+91XXXXXXXXXX"
-                    />
-                    {errors.mobile && <p className="text-red-500 text-sm mt-1">{errors.mobile}</p>}
-                </div>
-
-                {/* Pay Button */}
-                <button
-                    onClick={handleSubmit}
-                    disabled={loading}
-                    className={`w-full py-3 mt-4 text-base font-semibold rounded-xl transition-all duration-200 shadow-sm disabled:opacity-50 ${buttonClass}`}
-                >
-                    {loading ? 'Processing…' : `Pay ₹${totalAmount.toLocaleString('en-IN')}`}
-                </button>
             </div>
         </Layout>
     );
@@ -247,3 +231,6 @@ const CheckoutPage: React.FC = () => {
 };
 
 export default CheckoutPage;
+
+
+

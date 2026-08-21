@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useContext} from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FaSave } from 'react-icons/fa';
-import {Product, Category, ProductOptionsPayload, OptionSet} from '@/types/type.ts';
+import {type Product, type Category, type ProductOptionsPayload} from '@/types/type.ts';
 import { doc, getDoc, updateDoc, serverTimestamp, collection, getDocs } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { fireDB } from '@/firebase/FirebaseConfig.tsx';
@@ -61,7 +61,7 @@ const UpdateProduct: React.FC = () => {
                 const data = snapshot.data() as Product;
                 setProduct(data);
 
-                const existing = (data.options as ProductOptionsPayload | undefined) ?? {
+                const existing = (data.options) ?? {
                     category:      data.category,
                     availableSizes: [],
                     availableTypes: [],
@@ -174,7 +174,7 @@ const UpdateProduct: React.FC = () => {
                     {product.category && productOptions[product.category] && (
                         <OptionSelector
                             category={product.category}
-                            optionSet={productOptions[product.category] as OptionSet}
+                            optionSet={productOptions[product.category]}
                             initialSelectedSizes={optionsPayload.availableSizes}
                             initialSelectedTypes={optionsPayload.availableTypes}
                             onChange={setOptionsPayload}
@@ -241,3 +241,4 @@ const UpdateProduct: React.FC = () => {
 };
 
 export default UpdateProduct;
+

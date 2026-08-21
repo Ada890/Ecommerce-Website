@@ -1,8 +1,7 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {FaEnvelope, FaPhone, FaMapMarkerAlt, FaDev} from 'react-icons/fa';
 import logo from '@assets/logo.png';
-import MyContext from '@context/myContext.ts';
 import {
     STORE_NAME,
     SUPPORT,
@@ -10,94 +9,91 @@ import {
 } from '../constants/constants.ts';
 
 const Footer: React.FC = () => {
-    const { mode } = useContext(MyContext);
-
     return (
-        <footer
-            className={`transition-colors ${mode === 'dark' ? 'bg-gray-900 text-gray-200' : 'bg-gray-100 text-gray-700'}`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    {/* Left Card */}
-                    <div
-                        className={`${mode === 'dark' ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'} p-6 rounded-lg md:col-span-1 flex flex-col justify-center shadow-md`}>
-                        <div className="mb-4 flex items-center space-x-2">
-                            <img src={logo} alt="Logo" className="h-8 w-auto"/>
-                            <h2 className="text-xl font-bold">{STORE_NAME}</h2>
+        <footer className="border-t border-white/5 bg-charcoal-950 text-khadi-300">
+            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+                    {/* Brand */}
+                    <div className="md:col-span-4">
+                        <div className="mb-4 flex items-center gap-2.5">
+                            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-khadi-100 ring-2 ring-sindoor-500/60">
+                                <img src={logo} alt="" width={44} height={44} className="h-full w-full object-cover" />
+                            </span>
+                            <span className="font-display text-xl font-semibold text-white">{STORE_NAME}</span>
                         </div>
-                        <p className="text-sm"> {SUPPORT.coreValues} </p>
+                        <p className="max-w-xs text-sm leading-relaxed text-khadi-400">
+                            {SUPPORT.coreValues}
+                        </p>
+                        <p className="mt-6 font-display text-sm italic text-indigo-dye-300">
+                            Handwoven with heritage since 1999.
+                        </p>
                     </div>
 
-                    {/* Right Columns */}
-                    <div className="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-6">
-                        {/* Get In Touch */}
-                        <div>
-                            <h3 className="text-lg font-semibold mb-3">Get In Touch</h3>
-                            <ul className="space-y-3 text-sm">
-                                <li>
-                                    <Link to={`mailto:${SUPPORT.email}`}
-                                          className="flex items-center space-x-2 hover:text-blue-600">
-                                        <FaEnvelope className="text-blue-600"/>
-                                        <span>{SUPPORT.email}</span>
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link to={`tel:${SUPPORT.phone}`}
-                                          className="flex items-center space-x-2 hover:text-blue-600">
-                                        <FaPhone className="text-blue-600"/>
-                                        <span>{SUPPORT.phone}</span>
-                                    </Link>
-                                </li>
-                                <li>
-                                    <a href={SUPPORT.addressURL} target="_blank" rel="noopener noreferrer"
-                                       className="flex items-center space-x-2 hover:text-blue-600">
-                                        <FaMapMarkerAlt/>
-                                        <span>{SUPPORT.address}</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href={DEVELOPER.portfolio} target="_blank" rel="noopener noreferrer"
-                                       className="flex items-center space-x-2 hover:text-blue-600">
-                                        <FaDev/>
-                                        <span>{DEVELOPER.name}</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                    {/* Get In Touch */}
+                    <div className="md:col-span-3">
+                        <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-khadi-200">Get in Touch</h3>
+                        <ul className="space-y-3 text-sm">
+                            <li>
+                                <a href={`mailto:${SUPPORT.email}`} className="group flex items-center gap-2.5 transition-colors hover:text-white">
+                                    <FaEnvelope className="text-indigo-dye-400 transition-transform group-hover:scale-110" />
+                                    <span className="break-all">{SUPPORT.email}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href={`tel:${SUPPORT.phone.replace(/\s/g, '')}`} className="group flex items-center gap-2.5 transition-colors hover:text-white">
+                                    <FaPhone className="text-indigo-dye-400 transition-transform group-hover:scale-110" />
+                                    <span>{SUPPORT.phone}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href={SUPPORT.addressURL} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-2.5 transition-colors hover:text-white">
+                                    <FaMapMarkerAlt className="mt-0.5 shrink-0 text-indigo-dye-400" />
+                                    <span>{SUPPORT.address}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href={DEVELOPER.portfolio} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2.5 transition-colors hover:text-white">
+                                    <FaDev className="text-indigo-dye-400 transition-transform group-hover:scale-110" />
+                                    <span>Crafted by {DEVELOPER.name}</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
 
-                        {/* Quick Links */}
-                        <div>
-                            <h3 className="text-lg font-semibold mb-3">Quick Links</h3>
-                            <ul className="space-y-2 text-sm">
-                                {quickLinks.map(({ label, to }) => (
+                    {/* Quick Links */}
+                    <nav aria-label="Quick links" className="md:col-span-2">
+                        <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-khadi-200">Explore</h3>
+                        <ul className="space-y-2.5 text-sm">
+                            {quickLinks
+                                .filter(({ to }) => !['/careers', '/faq'].includes(to))
+                                .map(({ label, to }) => (
                                     <li key={to}>
-                                        <Link to={to} className="hover:text-blue-600"> {label} </Link>
+                                        <Link to={to} className="transition-colors hover:text-white">{label}</Link>
                                     </li>
                                 ))}
-                            </ul>
-                        </div>
+                        </ul>
+                    </nav>
 
-                        {/* Newsletter */}
-                        <div>
-                            <h3 className="text-lg font-semibold mb-3">Newsletter</h3>
-                            <form className="flex flex-col space-y-3">
-                                <input
-                                    type="email"
-                                    placeholder="Enter email..."
-                                    className={`px-4 py-2 rounded-full focus:outline-none focus:ring-2 text-sm ${mode === 'dark' ? 'bg-gray-700 text-white focus:ring-blue-400' : 'bg-white text-gray-700 focus:ring-blue-600'}`}
-                                />
-                                <button type="submit"
-                                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full font-semibold text-sm transition-colors">
-                                    Subscribe
-                                </button>
-                            </form>
+                    {/* Trust note (replaces non-functional newsletter) */}
+                    <div className="md:col-span-3">
+                        <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-khadi-200">Why Khadi?</h3>
+                        <p className="text-sm leading-relaxed text-khadi-400">
+                            Every purchase supports rural artisans and India's handwoven legacy.
+                            Natural fibers. Fair wages. Zero compromises.
+                        </p>
+                        <div className="mt-5 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm">
+                            <FaMapMarkerAlt className="shrink-0 text-sindoor-500" aria-hidden />
+                            <span>Mudhol, Karnataka</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Bottom Row */}
-                <div className="mt-8 border-t border-gray-200 dark:border-gray-700 pt-4 text-center text-sm">
-                    <p className="text-gray-500 dark:text-gray-400">
-                        &copy; {new Date().getFullYear()} All Rights Reserved. {STORE_NAME}.
+                <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-sm text-khadi-500 sm:flex-row sm:text-left">
+                    <p>&copy; {new Date().getFullYear()} {STORE_NAME}. All rights reserved.</p>
+                    <p className="flex items-center gap-1.5">
+                        Handloom mark of authentic khadi
+                        <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-sindoor-500" />
                     </p>
                 </div>
             </div>

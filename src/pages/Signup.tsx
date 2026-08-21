@@ -3,12 +3,17 @@ import {Link, useNavigate} from 'react-router-dom';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import logo from '@assets/logo.png';
+import bgImage from '@assets/bg_2_opt.jpg';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import {auth, fireDB} from "@/firebase/FirebaseConfig.tsx";
-import {newUser} from "@/types/type.ts";
+import {type NewUser} from "@/types/type.ts";
+import { Button } from '@/components/ui/Button';
+import { Input, FieldLabel } from '@/components/ui/Input';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Signup: React.FC = () => {
+    usePageMeta('Sign Up — NavBharat Khadi', 'Create your NavBharat Khadi account.');
     const [name, setName] = useState<string>('');
     const [phone, setPhone] = useState<string>('');
     const [email, setEmail] = useState<string>('');
@@ -47,7 +52,7 @@ const Signup: React.FC = () => {
                 displayName: name,
             });
 
-            const user: newUser = {
+            const user: NewUser = {
                 name: name,
                 uid: userCredential.user.uid,
                 email: userCredential.user.email,
@@ -61,142 +66,115 @@ const Signup: React.FC = () => {
             await setDoc(doc(fireDB, "users", userCredential.user.uid), user);
         };
 
-        toast.promise(
-            createAccount(),
-            {
-                loading: 'Creating account...',
-                success: 'Account created successfully',
-                error: 'Failed to create account'
-            }
-        ).then(() => {
+        try {
+            await createAccount();
             setName('');
             setPhone('');
             setEmail('');
             setPassword('');
             setConfirmPassword('');
             navigate('/login');
-        }).catch((error: any) => {
-            if (error.code === 'auth/email-already-in-use') {
+        } catch (error) {
+            if ((error as { code?: string }).code === 'auth/email-already-in-use') {
                 toast.error('Email is already in use.');
+            } else if ((error as { code?: string }).code === 'auth/weak-password') {
+                toast.error('Password must be at least 6 characters');
             } else {
                 toast.error('Failed to create account');
             }
-        });
+        }
     };
 
     return (
-        <div
-            className="min-h-screen flex items-center justify-center py-12 px-4
-                        bg-[url('/src/assets/bg_2.jpg')] bg-cover bg-center"
-        >
-            <div className="w-full max-w-sm bg-blue-950/70 p-6 rounded shadow-md backdrop-blur-md mx-auto">
-                <div className="flex justify-center mb-4">
-                    <img src={logo} alt="Logo" className="h-12 w-auto" />
+        <div className="relative flex min-h-screen items-center justify-center bg-charcoal-950 px-4 py-12">
+            {/* Backdrop */}
+            <img
+                src={bgImage}
+                alt=""
+                aria-hidden
+                className="absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-charcoal-950/60 via-charcoal-950/40 to-charcoal-950/80" />
+
+            <div className="relative mx-auto w-full max-w-md rounded-card border border-white/10 bg-charcoal-900/80 p-8 shadow-2xl backdrop-blur-xl">
+                <div className="mb-6 flex flex-col items-center">
+                    <span className="mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-khadi-100 ring-2 ring-sindoor-500/70">
+                        <img src={logo} alt="" width={64} height={64} className="h-full w-full object-cover" />
+                    </span>
+                    <h1 className="font-display text-2xl font-bold text-khadi-50">Create your account</h1>
+                    <p className="mt-1 text-sm text-khadi-400">Join thousands who wear handwoven pride</p>
                 </div>
 
-                <h2 className="text-2xl font-bold text-center text-white mb-6">Sign Up</h2>
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Name */}
+                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                     <div>
-                        <label htmlFor="name" className="block text-gray-300 mb-2">Name</label>
-                        <input
-                            type="text"
-                            id="name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Enter your name"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
-                            required
-                        />
+                        <FieldLabel htmlFor="name">Name</FieldLabel>
+                        <Input type="text" id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" autoComplete="name" required className="border-white/10 bg-white/95 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95" />
                     </div>
 
-                    {/* Phone */}
                     <div>
-                        <label htmlFor="phone" className="block text-gray-300 mb-2">Phone Number</label>
-                        <input
-                            type="tel"
-                            id="phone"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            placeholder="Enter your phone number"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
-                            required
-                        />
+                        <FieldLabel htmlFor="phone">Phone Number</FieldLabel>
+                        <Input type="tel" id="phone" inputMode="numeric" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile number" autoComplete="tel-national" required className="border-white/10 bg-white/95 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95" />
                     </div>
 
-                    {/* Email */}
                     <div>
-                        <label htmlFor="email" className="block text-gray-300 mb-2">Email</label>
-                        <input
-                            type="email"
-                            id="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your email"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
-                            required
-                        />
+                        <FieldLabel htmlFor="email">Email</FieldLabel>
+                        <Input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" required className="border-white/10 bg-white/95 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95" />
                     </div>
 
-                    {/* Password */}
-                    <div className="relative mb-4">
-                        <label htmlFor="password" className="block text-gray-300 mb-2">Password</label>
-                        <div className="flex items-center relative">
-                            <input
+                    <div>
+                        <FieldLabel htmlFor="password">Password</FieldLabel>
+                        <div className="relative">
+                            <Input
                                 type={showPassword ? 'text' : 'password'}
                                 id="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Enter your password"
-                                className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black pr-12"
+                                placeholder="At least 6 characters"
+                                autoComplete="new-password"
+                                minLength={6}
                                 required
+                                className="border-white/10 bg-white/95 pr-12 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95"
                             />
-                            <span
-                                className="absolute right-3 cursor-pointer flex items-center justify-center h-full"
+                            <button
+                                type="button"
                                 onClick={togglePasswordVisibility}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-charcoal-800 transition-colors hover:text-charcoal-950"
                             >
-                                {showPassword ? (
-                                    <FiEyeOff className="text-gray-600" size={22}/>
-                                ) : (
-                                    <FiEye className="text-gray-600" size={22}/>
-                                )}
-                            </span>
+                                {showPassword ? <FiEyeOff size={20}/> : <FiEye size={20}/>}
+                            </button>
                         </div>
                     </div>
 
-                    {/* Confirm Password (no icon but visibility toggled too) */}
-                    <div className="mb-4">
-                        <label htmlFor="confirmPassword" className="block text-gray-300 mb-2">Confirm Password</label>
-                        <input
+                    <div>
+                        <FieldLabel htmlFor="confirmPassword">Confirm Password</FieldLabel>
+                        <Input
                             type={showPassword ? 'text' : 'password'}
                             id="confirmPassword"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Confirm your password"
-                            className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black"
+                            placeholder="Re-enter your password"
+                            autoComplete="new-password"
                             required
+                            className="border-white/10 bg-white/95 text-charcoal-950 placeholder:text-charcoal-800/50 dark:bg-white/95"
                         />
                     </div>
 
-                    <p className="text-xs text-gray-300 text-center mb-2">
+                    <p className="text-center text-xs text-khadi-400">
                         By signing up, you agree to our{' '}
-                        <Link to="/terms-and-conditions" className="text-blue-300 underline hover:text-blue-400">
-                            Terms & Conditions
+                        <Link to="/terms-and-conditions" className="text-indigo-dye-300 underline hover:text-indigo-dye-200">
+                            Terms &amp; Conditions
                         </Link>
                     </p>
 
-                    <button
-                        type="submit"
-                        className="w-full bg-blue-600 text-white p-3 rounded-full hover:bg-blue-700 transition-colors"
-                    >
+                    <Button type="submit" size="lg" className="w-full">
                         Sign Up
-                    </button>
+                    </Button>
                 </form>
 
-                <p className="text-center text-gray-300 mt-4">
+                <p className="mt-6 text-center text-sm text-khadi-300">
                     Already have an account?{' '}
-                    <Link to="/login" className="text-blue-300 hover:underline">
+                    <Link to="/login" className="font-semibold text-sindoor-400 hover:text-sindoor-300 hover:underline">
                         Login
                     </Link>
                 </p>
@@ -206,3 +184,7 @@ const Signup: React.FC = () => {
 };
 
 export default Signup;
+
+
+
+

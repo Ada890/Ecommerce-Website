@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import MyContext from '@context/myContext.ts';
 import ShowcaseCard from "@components/ShowcaseCard.tsx";
 import { products, fabrics } from '@constants/index.ts';
-import HeroSec from '@assets/HeroSec.png';
+import HeroSec from '@assets/HeroSec.webp';
 
 const HeroSection: React.FC = () => {
     const { mode } = useContext(MyContext);
@@ -13,7 +13,7 @@ const HeroSection: React.FC = () => {
 
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
-    const resumeTimeout = useRef<NodeJS.Timeout | null>(null);
+    const resumeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
         if (!isAutoPlay) return;
@@ -22,6 +22,10 @@ const HeroSection: React.FC = () => {
         }, 5000);
         return () => clearInterval(interval);
     }, [isAutoPlay]);
+
+    useEffect(() => () => {
+        if (resumeTimeout.current) clearTimeout(resumeTimeout.current);
+    }, []);
 
     const pauseAutoPlay = () => {
         setIsAutoPlay(false);
@@ -35,54 +39,79 @@ const HeroSection: React.FC = () => {
         else if (dx < -50) { setCurrentSlide(c => (c + 1) % slidesCount); pauseAutoPlay(); }
     };
 
-    const sectionBg   = mode === 'dark' ? 'bg-gray-900' : 'bg-gray-100';
-    const sectionText = mode === 'dark' ? 'text-gray-100' : 'text-gray-900';
-    const btnPrimary  = mode === 'dark'
-        ? 'bg-blue-600 hover:bg-blue-700 text-white'
-        : 'bg-blue-500 hover:bg-blue-600 text-white';
-    const btnSecondary = mode === 'dark'
-        ? 'bg-gray-800 hover:bg-gray-700 text-gray-100 border border-gray-700'
-        : 'bg-white hover:bg-gray-100 text-gray-900 border border-gray-300';
-
     // hero slide used both in mobile and desktop
     const heroSlide = (
-        <div
-            className="relative rounded-lg overflow-hidden w-full h-full"
-            style={{ backgroundImage: `url(${HeroSec})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+        <Link
+            to="/allproducts"
+            className="group relative block h-full w-full overflow-hidden rounded-card shadow-card-hover"
+            aria-label="Browse the khadi collection"
         >
-            <div className="absolute bottom-4 left-4 right-4 flex justify-center gap-3">
-                <Link to="/allproducts" className={`${btnPrimary} px-4 py-2 rounded-md font-medium transition`}>Shop Now</Link>
-                <Link to="/about-us" className={`${btnSecondary} px-4 py-2 rounded-md font-medium transition`}>Learn More</Link>
+            <img
+                src={HeroSec}
+                alt="Handwoven khadi fabric in natural dyes"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                fetchPriority="high"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/85 via-charcoal-950/25 to-transparent" />
+            <div className="relative flex h-full flex-col justify-end p-6 sm:p-8">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-sindoor-300">
+                    Handwoven · Natural dyes · Since 1999
+                </p>
+                <h1 className="max-w-md font-display text-3xl font-semibold leading-tight text-white sm:text-4xl">
+                    Woven by hand.<br />Worn with pride.
+                </h1>
+                <div className="mt-5 flex flex-wrap gap-3">
+                    <span className="inline-flex h-11 items-center rounded-xl bg-sindoor-600 px-6 text-sm font-semibold text-white shadow-lg transition-colors group-hover:bg-sindoor-500">
+                        Shop the Collection
+                    </span>
+                    <span className="inline-flex h-11 items-center rounded-xl border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm transition-colors group-hover:bg-white/20">
+                        Our Story
+                    </span>
+                </div>
             </div>
-        </div>
+        </Link>
     );
 
     const slides = [heroSlide, <ShowcaseCard key="products" title="Products" items={products} />, <ShowcaseCard key="fabrics" title="Fabrics" items={fabrics} />];
 
     return (
-        <section className={`${sectionBg} ${sectionText} py-6 px-4 sm:px-6 lg:px-8`}>
-            <div className="max-w-7xl mx-auto">
+        <section className={`texture-weave px-4 py-6 sm:px-6 lg:px-8 ${mode === 'dark' ? '' : ''}`}>
+            <div className="mx-auto max-w-7xl">
                 {/* Mobile Carousel */}
                 <div
-                    className="md:hidden relative overflow-hidden h-72 sm:h-96"
+                    className="relative h-[26rem] overflow-hidden md:hidden"
                     onTouchStart={e => (touchStartX.current = e.touches[0].clientX)}
                     onTouchMove={e => (touchEndX.current = e.touches[0].clientX)}
                     onTouchEnd={handleTouchEnd}
+                    role="region"
+                    aria-roledescription="carousel"
+                    aria-label="Featured collections"
                 >
-                    <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(-${currentSlide * 100}%)` }}>
+                    <div className="flex h-full transition-transform duration-500 ease-out" style={{ transform: `translateX(-${currentSlide * 100}%)` }}>
                         {slides.map((slide, i) => (
-                            <div key={i} className="min-w-full h-64 sm:h-80 px-4">
+                            <div key={i} className="h-full min-w-full p-1">
                                 {slide}
                             </div>
+                        ))}
+                    </div>
+                    {/* Slide indicators */}
+                    <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+                        {slides.map((_, i) => (
+                            <button
+                                key={i}
+                                onClick={() => setCurrentSlide(i)}
+                                aria-label={`Go to slide ${i + 1}`}
+                                className={`h-1.5 rounded-full transition-all ${i === currentSlide ? 'w-6 bg-sindoor-500' : 'w-1.5 bg-white/60'}`}
+                            />
                         ))}
                     </div>
                 </div>
 
                 {/* Desktop Layout */}
-                <div className={`hidden md:flex gap-8 p-6 items-center lg:justify-between`}>
-                    <div className="flex-1 max-w-lg h-[445px]">{heroSlide}</div>
-                    <div className="flex-1 flex flex-col justify-center gap-8">
-                        <ShowcaseCard title="Products" items={products} />
+                <div className="hidden items-stretch gap-8 md:flex">
+                    <div className="h-[480px] max-w-xl flex-1">{heroSlide}</div>
+                    <div className="flex flex-1 flex-col justify-center gap-8 py-4">
+                        <ShowcaseCard title="Shop by Category" items={products} />
                         <ShowcaseCard title="Fabrics" items={fabrics} />
                     </div>
                 </div>
@@ -92,3 +121,4 @@ const HeroSection: React.FC = () => {
 };
 
 export default HeroSection;
+

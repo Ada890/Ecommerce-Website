@@ -6,9 +6,11 @@ import MyContext from '@context/myContext.ts';
 import {collection, getFirestore, onSnapshot, query, where} from 'firebase/firestore';
 import {useUser} from '@hooks/useUser';
 import OrderDetailsModal from '@components/OrderDetailsModal';
-import {Order, OrderWithId} from '@/types/type.ts';
+import {type Order, type OrderWithId} from '@/types/type.ts';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Orders: React.FC = () => {
+    usePageMeta('My Orders — NavBharat Khadi', 'Track and review your khadi orders.');
     const { mode } = useContext(MyContext);
     const { uid } = useUser();
     const db = getFirestore();
@@ -112,3 +114,5 @@ const Orders: React.FC = () => {
 };
 
 export default Orders;
+
+

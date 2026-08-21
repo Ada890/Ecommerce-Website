@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useContext} from 'react';
 import { useNavigate } from 'react-router-dom';
 import {FaSave} from 'react-icons/fa';
-import {Product, Category, ProductOptionsPayload} from '@/types/type.ts';
+import {type Product, type Category, type ProductOptionsPayload} from '@/types/type.ts';
 import { addDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { fireDB } from '@/firebase/FirebaseConfig';

@@ -1,4 +1,4 @@
-import { Product, ProductOptions, Showcase} from "@/types/type.ts";
+import { type Product, type ProductOptions, type Showcase} from "@/types/type.ts";
 
 
 

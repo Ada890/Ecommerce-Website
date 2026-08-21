@@ -1,12 +1,12 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import {ProtectedRouteProps} from "@/types/type.ts";
+import { getStoredUser } from '@/utility/getStoredUser';
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {
-    const stored = localStorage.getItem('user');
-    const user = stored ? JSON.parse(stored) : null;
+    const user = getStoredUser();
 
-    if (!user || !allowedRoles.includes(user.role)) {
+    if (!user?.role || !allowedRoles.includes(user.role)) {
         return <Navigate to="/login" replace />;
     }
 

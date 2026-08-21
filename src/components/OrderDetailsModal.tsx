@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import MyContext from '@context/myContext';
-import {CartEntry, OrderWithId} from '@/types/type';
+import {type CartEntry, type OrderWithId} from '@/types/type';
 import { AiOutlineClose } from 'react-icons/ai';
 import DummyProduct from '@assets/DummyProduct.png';
 
@@ -33,7 +33,7 @@ const OrderDetailsModal: React.FC<{ order: OrderWithId; onClose: () => void }> =
         console.error('❌ Failed to parse cartSnapshot:', err);
     }
 
-    const totalItems = Number((razorpayOrder as any).cartTotalItems ?? cartTotalItems ?? 0);
+    const totalItems = Number(razorpayOrder.cartTotalItems ?? cartTotalItems ?? 0);
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">

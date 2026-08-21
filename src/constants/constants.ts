@@ -1,6 +1,6 @@
 import {
-    TestimonialItem, TnCSection,
-    QuickLink, Section, CoreValue, TeamMember,
+    type TestimonialItem, type TnCSection,
+    type QuickLink, type Section, type CoreValue, type TeamMember,
 } from "@/types/type.ts";
 import {
     FaMedal,

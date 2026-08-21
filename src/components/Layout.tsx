@@ -1,18 +1,15 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import Navbar from "./Navbar.tsx";
 import Footer from "./Footer";
-import MyContext from '@context/myContext';
-import { LayoutProps } from "@/types/type.ts";
+import { type LayoutProps } from "@/types/type.ts";
 import { FaWhatsapp } from 'react-icons/fa';
 import { DEFAULT_NUMBER, DEFAULT_MESSAGE} from "@constants/index.ts";
-
+import { cn } from '@/utility/cn';
 
 const Layout: React.FC<LayoutProps> = ({
                                            children,
                                            showOn = 'always',
                                        }) => {
-    const { mode } = useContext(MyContext);
-
     const envNumber =
         DEFAULT_NUMBER;
 
@@ -23,17 +20,21 @@ const Layout: React.FC<LayoutProps> = ({
     const encodedMsg = encodeURIComponent(envMessage);
     const waLink = `https://wa.me/${phone}?text=${encodedMsg}`;
 
-    const bgClass = mode === 'dark' ? 'bg-gray-900' : 'bg-gray-100';
-
     // control visibility based on `showOn` prop
     let visibilityClass = '';
     if (showOn === 'mobile') visibilityClass = 'md:hidden';
     if (showOn === 'desktop') visibilityClass = 'hidden md:flex';
 
     return (
-        <div className={`flex flex-col min-h-screen ${bgClass}`}>
+        <div className="flex min-h-screen flex-col bg-surface text-content">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
+            >
+                Skip to main content
+            </a>
             <Navbar/>
-            <main className="flex-1 pt-20">
+            <main id="main-content" className="flex-1 pt-[4.5rem]">
                 {children}
             </main>
             <Footer/>
@@ -43,10 +44,13 @@ const Layout: React.FC<LayoutProps> = ({
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Chat on WhatsApp"
+                aria-label="Chat with us on WhatsApp"
                 title="Chat on WhatsApp"
-                className={`fixed bottom-6 right-6 z-50 items-center justify-center w-14 h-14 rounded-full shadow-lg transform transition hover:scale-105 active:scale-95 ${visibilityClass}`}
-                style={{backgroundColor: '#25D366', display: 'flex'}}
+                className={cn(
+                    'fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95',
+                    visibilityClass,
+                )}
+                style={{backgroundColor: '#25D366'}}
             >
                 <FaWhatsapp size={26} color="white" aria-hidden/>
             </a>

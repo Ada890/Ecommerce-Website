@@ -1,6 +1,6 @@
 // src/components/admin/ProductStatusToggles.tsx
 import React from 'react'
-import { ProductStatusProps } from '@/types/type.ts'
+import { type ProductStatusProps } from '@/types/type.ts'
 
 export const ProductStatusToggles: React.FC<ProductStatusProps> = ({
                                                                        outOfStock,

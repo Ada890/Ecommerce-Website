@@ -3,8 +3,10 @@ import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
 import { ProductCard } from '@components/ProductCard';
 import {FaBoxOpen} from "react-icons/fa";
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const AllProducts: React.FC = () => {
+    usePageMeta('All Products — NavBharat Khadi', 'Browse the full collection of authentic handwoven khadi clothing and fabrics.');
     const { products, mode } = useContext(MyContext);
 
     const categories = useMemo(
@@ -103,3 +105,4 @@ const AllProducts: React.FC = () => {
 };
 
 export default AllProducts;
+

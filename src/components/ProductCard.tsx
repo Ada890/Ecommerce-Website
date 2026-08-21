@@ -1,21 +1,21 @@
-import React, { useContext } from 'react';
+import React from 'react';
+import { getStoredUser } from '@/utility/getStoredUser';
 import { Link } from 'react-router-dom';
 import { FaHeart, FaRegHeart, FaShoppingCart } from 'react-icons/fa';
 import DummyProduct from '@assets/DummyProduct.png';
-import { ProductCardProps } from '@/types/type';
-import MyContext from '@context/myContext';
+import { type ProductCardProps } from '@/types/type';
 import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '@redux/store';
 import { addToCartAsync } from '@redux/cartSlice';
 import toast from 'react-hot-toast';
 import { useWishlist } from '@hooks/useWishlist';
 import {productOptions} from "@constants/index.ts";
+import { Badge } from '@/components/ui/Card';
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-    const { mode } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
 
-    const uid = JSON.parse(localStorage.getItem('user') || '{}')?.uid || null;
+    const uid = getStoredUser()?.uid ?? null;
     const { wishlist, toggleWishlist } = useWishlist(uid);
     const isWishlisted = product.id ? wishlist.includes(product.id) : false;
     const isUnavailable = product.outOfStock || product.comingSoon;
@@ -26,10 +26,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
     const firstSize = allSizes.find(s => availableSizes.includes(s.primary));
     const firstType = allTypes?.find(t => availableTypes.includes(t));
-
-    const textClass = mode === 'dark'
-        ? 'text-gray-200'
-        : 'text-gray-800';
 
     const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -51,7 +47,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 type: firstType,
             })).unwrap();
 
-            toast.success('Product added to cart');
+            toast.success('Added to cart');
         } catch (err) {
             toast.error((err as string) || 'Failed to add to cart');
         }
@@ -71,107 +67,83 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 initialSize: firstSize,
                 initialType: firstType
             }}
-            className={`flex flex-row md:flex-col items-stretch p-4 rounded-lg shadow-md transition-transform transform hover:scale-105 cursor-pointer ${
-                mode === 'dark' ? 'bg-gray-800' : 'bg-white'
-            }`}
+            className="group relative flex flex-row items-stretch overflow-hidden rounded-card border border-line bg-surface-raised shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover md:flex-col"
         >
             {/* Product Image Container */}
-            <div className="flex-shrink-0 w-1/3 md:w-full aspect-square overflow-hidden rounded-md bg-gray-200">
+            <div className="relative aspect-square w-1/3 shrink-0 overflow-hidden bg-khadi-100 dark:bg-charcoal-900 md:w-full">
                 <img
                     src={product.imageUrl?.[0] || DummyProduct}
                     alt={product.title}
                     loading="lazy"
-                    className="w-full h-full object-contain object-center bg-gray-100"
+                    className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
                 />
+                {isUnavailable && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-charcoal-950/45 backdrop-blur-[2px]">
+                        <span className={`rounded-lg px-3 py-1 text-xs font-bold uppercase tracking-wider text-white ${product.outOfStock ? 'bg-red-700/90' : 'bg-yellow-600/90'}`}>
+                            {product.outOfStock ? 'Out of Stock' : 'Coming Soon'}
+                        </span>
+                    </div>
+                )}
             </div>
 
             {/* Details + Actions */}
-            <div className="ml-4 md:ml-0 mt-0 md:mt-4 flex-1 flex flex-col justify-between w-2/3 md:w-full">
-                {/* Title, Description, Tags */}
+            <div className="flex w-2/3 flex-1 flex-col justify-between p-4 md:w-full">
                 <div>
-                    <h2
-                        className={`text-lg font-semibold truncate ${
-                            mode === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}
-                    >
+                    <h2 className="truncate font-display text-base font-semibold text-content-strong">
                         {product.title}
                     </h2>
-                    <p
-                        className={`text-sm line-clamp-3 mt-1 ${
-                            mode === 'dark' ? 'text-gray-300' : 'text-gray-600'
-                        }`}
-                    >
+                    <p className="mt-1 line-clamp-2 text-sm text-content-muted">
                         {product.description}
                     </p>
-                    <div className="flex flex-wrap gap-1 mt-2">
-                        {product.tags.map((tag, idx) => (
-                            <span
-                                key={idx}
-                                className={`text-xs font-medium px-2 py-0.5 rounded-full truncate ${
-                                    mode === 'dark' ? 'text-blue-400 bg-blue-900' : 'text-blue-600 bg-blue-100'
-                                }`}
-                            >
-                {tag}
-              </span>
-                        ))}
-                    </div>
                 </div>
 
-                {firstSize && (
-                    <div className={`${textClass} text-sm mt-1`}>
-                        <span className="font-semibold">Size:</span> {firstSize.primary}
-                    </div>
-                )}
-
-                {firstType && (
-                    <div className={`${textClass} text-sm`}>
-                        <span className="font-semibold">Type:</span> {firstType}
+                {(firstSize || firstType) && (
+                    <div className="mt-1.5 space-y-0.5 text-sm text-content-muted">
+                        {firstSize && <p><span className="font-medium">Size:</span> {firstSize.primary}</p>}
+                        {firstType && <p><span className="font-medium">Type:</span> {firstType}</p>}
                     </div>
                 )}
 
                 {/* Price + Wishlist / Cart Buttons */}
-                <div className="mt-3 flex items-center justify-between">
-          <span
-              className={`text-xl font-bold ${
-                  mode === 'dark' ? 'text-white' : 'text-gray-900'
-              }`}
-          >
-            ₹{product.price.toLocaleString('en-IN')}
-          </span>
-                    <div className="flex items-center">
-                        <button onClick={handleToggle} className="p-2 rounded-full">
+                <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="text-xl font-bold tracking-tight text-content-strong">
+                        ₹{product.price.toLocaleString('en-IN')}
+                    </span>
+                    <div className="flex items-center gap-1">
+                        <button
+                            onClick={handleToggle}
+                            aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                            aria-pressed={isWishlisted}
+                            className="rounded-full p-2 transition-colors hover:bg-red-50 dark:hover:bg-red-950/50"
+                        >
                             {isWishlisted ? (
                                 <FaHeart className="text-red-500" />
                             ) : (
-                                <FaRegHeart className="text-gray-500" />
+                                <FaRegHeart className="text-content-muted" />
                             )}
                         </button>
                         <button
                             onClick={handleAddToCart}
                             disabled={isUnavailable}
+                            aria-label={`Add ${product.title} to cart`}
                             className={`
-                ml-2 p-2 rounded-md flex items-center justify-center
-                ${
-                                isUnavailable
-                                    ? 'bg-gray-400 cursor-not-allowed'
-                                    : 'bg-blue-600 hover:bg-blue-700 text-white'
-                            }
-              `}
+                                flex items-center justify-center rounded-xl p-2.5 transition-all active:scale-95
+                                ${isUnavailable
+                                    ? 'cursor-not-allowed bg-khadi-200 text-khadi-400 dark:bg-charcoal-900 dark:text-khadi-700'
+                                    : 'bg-indigo-dye-700 text-white shadow-sm hover:bg-indigo-dye-800 dark:bg-indigo-dye-500 dark:hover:bg-indigo-dye-400 dark:text-charcoal-950'
+                                }
+                            `}
                         >
                             <FaShoppingCart />
                         </button>
                     </div>
                 </div>
 
-                {/* Conditional “Out of Stock” / “Coming Soon” Message*/}
-                {product.outOfStock && (
-                    <div className="mt-2 text-center w-full">
-                        <span className="text-red-500 font-semibold">Out of Stock</span>
-                    </div>
-                )}
-                {!product.outOfStock && product.comingSoon && (
-                    <div className="mt-2 text-center w-full">
-                        <span className="text-yellow-500 font-semibold">Coming Soon</span>
+                {product.tags?.length > 0 && (
+                    <div className="mt-2 hidden flex-wrap gap-1 md:flex">
+                        {product.tags.slice(0, 2).map((tag, idx) => (
+                            <Badge key={idx}>{tag}</Badge>
+                        ))}
                     </div>
                 )}
             </div>
@@ -180,3 +152,5 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 };
 
 export default ProductCard;
+
+

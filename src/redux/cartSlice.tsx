@@ -1,7 +1,7 @@
-import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { doc, runTransaction } from 'firebase/firestore';
 import { fireDB } from '@/firebase/FirebaseConfig';
-import { CartEntry } from "@/types/type.ts";
+import { type CartEntry } from "@/types/type.ts";
 import {getUid} from "@utility/getUID.ts";
 
 export type CartState = CartEntry[];
@@ -24,8 +24,8 @@ export const addToCartAsync = createAsyncThunk<
     'cart/addToCartAsync',
     async ({ productId, quantity, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
-        try { uid = getUid(); } catch (e: any) {
-            return rejectWithValue(e.message);
+        try { uid = getUid(); } catch (e) {
+            return rejectWithValue(e instanceof Error ? e.message : 'Please log in to continue');
         }
         const userRef = doc(fireDB, 'users', uid);
 
@@ -45,7 +45,7 @@ export const addToCartAsync = createAsyncThunk<
                         : [...serverCart, { productId, quantity, size, type }];
 
                 const cleanedCart = updated.map(entry =>
-                    Object.fromEntries(Object.entries(entry).filter(([_, v]) => v !== undefined))
+                    Object.fromEntries(Object.entries(entry).filter(([, v]) => v !== undefined))
                 );
 
                 tx.set(userRef, { cart: cleanedCart }, { merge: true });
@@ -70,8 +70,8 @@ export const incrementQuantityAsync = createAsyncThunk<
     'cart/incrementQuantityAsync',
     async ({ productId, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
-        try { uid = getUid(); } catch (e: any) {
-            return rejectWithValue(e.message);
+        try { uid = getUid(); } catch (e) {
+            return rejectWithValue(e instanceof Error ? e.message : 'Please log in to continue');
         }
         const userRef = doc(fireDB, 'users', uid);
 
@@ -106,8 +106,8 @@ export const decrementQuantityAsync = createAsyncThunk<
     'cart/decrementQuantityAsync',
     async ({ productId, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
-        try { uid = getUid(); } catch (e: any) {
-            return rejectWithValue(e.message);
+        try { uid = getUid(); } catch (e) {
+            return rejectWithValue(e instanceof Error ? e.message : 'Please log in to continue');
         }
         const userRef = doc(fireDB, 'users', uid);
 
@@ -151,8 +151,8 @@ export const removeFromCartAsync = createAsyncThunk<
     'cart/removeFromCartAsync',
     async ({ productId, size, type }, { dispatch, rejectWithValue }) => {
         let uid: string;
-        try { uid = getUid(); } catch (e: any) {
-            return rejectWithValue(e.message);
+        try { uid = getUid(); } catch (e) {
+            return rejectWithValue(e instanceof Error ? e.message : 'Please log in to continue');
         }
         const userRef = doc(fireDB, 'users', uid);
 
@@ -174,16 +174,14 @@ export const removeFromCartAsync = createAsyncThunk<
     }
 );
 
-/** 5️⃣ HYDRATE FROM FIRESTORE */
-export const setCart = createAsyncThunk<CartState, CartState>(
-    'cart/setCart',
-    async cart => cart
-);
-
 const cartSlice = createSlice({
     name: 'cart',
     initialState,
     reducers: {
+        // Hydrate from Firestore — payload comes pre-fetched (Login / post-payment)
+        setCart(_state, action: PayloadAction<CartState>) {
+            return action.payload;
+        },
         addOrUpdate: (state, action: PayloadAction<CartEntry>) => {
             const { productId, quantity, size, type } = action.payload;
             const existing = state.find((e: CartEntry) => matchesEntry(e, { productId, size, type }));
@@ -213,10 +211,9 @@ const cartSlice = createSlice({
             return state.filter((e: CartEntry) => !matchesEntry(e, { productId, size, type }));
         },
     },
-    extraReducers: builder => {
-        builder.addCase(setCart.fulfilled, (_state, action) => action.payload);
-    },
 });
 
-export const { addOrUpdate, increment, decrement, remove } = cartSlice.actions;
+export const { addOrUpdate, increment, decrement, remove, setCart } = cartSlice.actions;
 export default cartSlice.reducer;
+
+

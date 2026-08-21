@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import MyContext from '@context/myContext.ts';
 import { collection, deleteDoc, doc, getDocs } from 'firebase/firestore';
 import { fireDB, storage } from '@/firebase/FirebaseConfig.tsx';
-import { User, Order } from '@/types/type.ts';
+import { type User, type Order } from '@/types/type.ts';
 import toast from 'react-hot-toast';
 import { FiEdit, FiTrash2 } from 'react-icons/fi';
-import { DashboardTabProps } from '@/types/type.ts';
+import { type DashboardTabProps } from '@/types/type.ts';
 import { ref, deleteObject } from 'firebase/storage';
 import OrderDetailsModal from '@components/OrderDetailsModal';
 
@@ -59,7 +59,7 @@ const DashboardTab: React.FC<DashboardTabProps> = ({ setTotalProducts, setTotalU
 
             setTotalSales(totalPaise / 100);
         })();
-    }, [activeTab]);
+    }, [activeTab, setTotalSales]);
 
 
     const handleDelete = async (id: string, title: string) => {

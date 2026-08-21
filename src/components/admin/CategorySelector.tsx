@@ -3,7 +3,7 @@ import { FaPlusCircle } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { addDoc, collection } from 'firebase/firestore';
 import { fireDB } from '@/firebase/FirebaseConfig.tsx';
-import {Category, CategorySelectorProps} from "@/types/type.ts";
+import {type Category, type CategorySelectorProps} from "@/types/type.ts";
 
 
 

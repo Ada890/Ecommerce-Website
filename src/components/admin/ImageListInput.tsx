@@ -3,7 +3,7 @@ import { FaTimes, FaUpload } from 'react-icons/fa';
 import { useStorageUpload } from '@hooks/useStorageUpload';
 import { deleteObject, ref } from 'firebase/storage';
 import { storage } from '@/firebase/FirebaseConfig';
-import { ImageListInputProps } from '@/types/type.ts';
+import { type ImageListInputProps } from '@/types/type.ts';
 
 export const ImageListInput: React.FC<ImageListInputProps> = ({
                                                                   images,

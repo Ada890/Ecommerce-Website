@@ -5,8 +5,10 @@ import MyContext from '@context/myContext';
 import logo from '@assets/logo.png';
 import { coreValues, teamMembers } from '@constants/constants';
 import type { CoreValue, TeamMember } from '@/types/type';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const AboutUs: React.FC = () => {
+    usePageMeta('About Us — NavBharat Khadi Bhandar', '25+ years of khadi craftsmanship in Mudhol, Karnataka.');
     const { mode } = useContext(MyContext);
 
     return (
@@ -131,3 +133,5 @@ const AboutUs: React.FC = () => {
 };
 
 export default AboutUs;
+
+

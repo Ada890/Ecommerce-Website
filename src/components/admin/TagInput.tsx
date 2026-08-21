@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FaTag, FaTimes } from 'react-icons/fa';
-import { TagInputProps } from '@/types/type.ts';
+import { type TagInputProps } from '@/types/type.ts';
 
 export const TagInput: React.FC<TagInputProps & { label?: string }> = ({ tags, onAdd, onRemove, placeholder = 'Add tag', label = 'Tags' }) => {
     const [input, setInput] = useState('');

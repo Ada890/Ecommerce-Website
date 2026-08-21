@@ -1,4 +1,5 @@
 import React, {useContext, useEffect} from 'react';
+import { getStoredUser } from '@/utility/getStoredUser';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
 import { ProductCard } from '@components/ProductCard';
@@ -6,12 +7,14 @@ import Loader from '@components/Loader';
 import { useWishlist } from '@hooks/useWishlist';
 import { useNavigate } from 'react-router-dom';
 import { FaRegSadTear } from 'react-icons/fa';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const WishList: React.FC = () => {
+    usePageMeta('Wishlist — NavBharat Khadi', 'Your saved khadi favourites.');
     const { mode, products } = useContext(MyContext);
     const navigate = useNavigate();
 
-    const stored = JSON.parse(localStorage.getItem('user') || '{}');
+    const stored = getStoredUser();
     const uid = stored?.uid || null;
     const name = stored?.name || 'User';
 
@@ -71,3 +74,8 @@ const WishList: React.FC = () => {
 };
 
 export default WishList;
+
+
+
+
+
