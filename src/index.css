@@ -1,48 +1,198 @@
 @import "tailwindcss";
 
-/* Loader container centers the spinner horizontally and vertically */
-.loader-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
+/* Class-based dark mode: MyState toggles .dark on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   NavBharat Khadi — Design Tokens
+   Palette inspired by handwoven khadi: warm paper, sand, indigo dye, terracotta
+--------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, "Times New Roman", serif;
+
+  /* Khadi sand ramp (warm neutrals) */
+  --color-khadi-50: oklch(0.977 0.008 95);
+  --color-khadi-100: oklch(0.955 0.015 92);
+  --color-khadi-200: oklch(0.917 0.024 90);
+  --color-khadi-300: oklch(0.868 0.033 88);
+  --color-khadi-400: oklch(0.798 0.045 84);
+  --color-khadi-500: oklch(0.716 0.056 80);
+  --color-khadi-600: oklch(0.63 0.06 74);
+  --color-khadi-700: oklch(0.53 0.055 68);
+  --color-khadi-800: oklch(0.42 0.044 64);
+  --color-khadi-900: oklch(0.32 0.032 60);
+  --color-khadi-950: oklch(0.22 0.022 56);
+
+  /* Indigo dye — primary brand accent */
+  --color-indigo-dye-50: oklch(0.962 0.014 265);
+  --color-indigo-dye-100: oklch(0.923 0.028 265);
+  --color-indigo-dye-200: oklch(0.852 0.055 264);
+  --color-indigo-dye-300: oklch(0.746 0.09 263);
+  --color-indigo-dye-400: oklch(0.62 0.13 262);
+  --color-indigo-dye-500: oklch(0.51 0.155 261);
+  --color-indigo-dye-600: oklch(0.44 0.152 261);
+  --color-indigo-dye-700: oklch(0.37 0.132 261);
+  --color-indigo-dye-800: oklch(0.31 0.106 261);
+  --color-indigo-dye-900: oklch(0.25 0.078 261);
+  --color-indigo-dye-950: oklch(0.18 0.055 261);
+
+  /* Sindoor terracotta — secondary accent / highlights */
+  --color-sindoor-50: oklch(0.971 0.014 35);
+  --color-sindoor-100: oklch(0.94 0.03 33);
+  --color-sindoor-200: oklch(0.885 0.055 32);
+  --color-sindoor-300: oklch(0.81 0.085 30);
+  --color-sindoor-400: oklch(0.72 0.125 28);
+  --color-sindoor-500: oklch(0.63 0.165 27);
+  --color-sindoor-600: oklch(0.55 0.165 26);
+  --color-sindoor-700: oklch(0.47 0.148 26);
+  --color-sindoor-800: oklch(0.39 0.12 26);
+  --color-sindoor-900: oklch(0.31 0.093 26);
+
+  /* Ink — warm near-black for text */
+  --color-ink: oklch(0.24 0.02 60);
+  --color-ink-soft: oklch(0.38 0.02 60);
+
+  /* Charcoal — warm dark surfaces */
+  --color-charcoal-800: oklch(0.26 0.015 60);
+  --color-charcoal-900: oklch(0.21 0.014 60);
+  --color-charcoal-950: oklch(0.16 0.012 60);
+
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(38 30 18 / 0.06), 0 4px 12px rgb(38 30 18 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(38 30 18 / 0.08), 0 10px 28px rgb(38 30 18 / 0.12);
+
+  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-fade-in: fade-in 0.4s ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }
 
-/* The growing spinner's size scales with the screen width */
+/* ---------------------------------------------------------------------------
+   Semantic surface tokens — flip automatically with .dark on <html>.
+   New components use bg-surface / text-content etc. and need no JS ternaries.
+--------------------------------------------------------------------------- */
+:root {
+  --surface: var(--color-khadi-50);
+  --surface-alt: var(--color-khadi-100);
+  --surface-raised: #ffffff;
+  --content-strong: var(--color-khadi-950);
+  --content: var(--color-khadi-900);
+  --content-muted: var(--color-khadi-600);
+  --line: var(--color-khadi-200);
+  --accent: var(--color-indigo-dye-700);
+  --accent-strong: var(--color-indigo-dye-800);
+  --accent-contrast: #ffffff;
+  --highlight: var(--color-sindoor-600);
+}
+
+.dark {
+  --surface: var(--color-charcoal-950);
+  --surface-alt: var(--color-charcoal-900);
+  --surface-raised: var(--color-charcoal-800);
+  --content-strong: var(--color-khadi-100);
+  --content: var(--color-khadi-200);
+  --content-muted: var(--color-khadi-500);
+  --line: oklch(0.34 0.02 60);
+  --accent: var(--color-indigo-dye-400);
+  --accent-strong: var(--color-indigo-dye-300);
+  --accent-contrast: var(--color-charcoal-950);
+  --highlight: var(--color-sindoor-400);
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-raised: var(--surface-raised);
+  --color-content-strong: var(--content-strong);
+  --color-content: var(--content);
+  --color-content-muted: var(--content-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-highlight: var(--highlight);
+}
+
+/* ---------------------------------------------------------------------------
+   Base styles
+--------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--surface);
+  color: var(--content);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--color-indigo-dye-200);
+  color: var(--color-indigo-dye-950);
+}
+
+.dark ::selection {
+  background-color: var(--color-indigo-dye-700);
+  color: var(--color-khadi-50);
+}
+
+/* Accessible focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Subtle handwoven texture backdrop */
+.texture-weave {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(120 100 70 / 0.025) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgb(120 100 70 / 0.02) 0 1px, transparent 1px 6px);
+}
+.dark .texture-weave {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(220 200 170 / 0.02) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgb(220 200 170 / 0.015) 0 1px, transparent 1px 6px);
+}
+
+/* ---------------------------------------------------------------------------
+   Legacy loader utilities (kept until Loader component migration)
+--------------------------------------------------------------------------- */
+.loader-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
 .growing-spinner {
-    width: 10vw;
-    height: 10vw;
-    max-width: 100px;
-    max-height: 100px;
-    border-radius: 50%;
-    background-color: #09f;
-    animation: grow 1.5s infinite ease-in-out;
+  width: 10vw;
+  height: 10vw;
+  max-width: 100px;
+  max-height: 100px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  animation: grow 1.5s infinite ease-in-out;
 }
 
 @keyframes grow {
-    0%, 100% {
-        transform: scale(0.5);
-        opacity: 0.5;
-    }
-    50% {
-        transform: scale(1);
-        opacity: 1;
-    }
+  0%, 100% { transform: scale(0.5); opacity: 0.5; }
+  50% { transform: scale(1); opacity: 1; }
 }
 
-
-/* in your globals.css (or any imported stylesheet) */
 @keyframes blink {
-    0%, 100% {
-        opacity: 1;
-        box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
-    }
-    50% {
-        opacity: 0.7;
-        box-shadow: 0 0 20px rgba(255, 255, 255, 1);
-    }
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px rgb(255 255 255 / 0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 20px rgb(255 255 255 / 1); }
 }
 .animate-blink {
-    animation: blink 1.5s ease-in-out infinite;
+  animation: blink 1.5s ease-in-out infinite;
 }
-

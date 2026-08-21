@@ -3,10 +3,23 @@ import { FieldValue } from 'firebase/firestore';
 import type { Timestamp } from 'firebase/firestore';
 import {ReactNode} from "react";
 
+export type ThemeMode = 'light' | 'dark';
+
+export type UserRole = 'user' | 'admin';
+
+export interface AuthContextType {
+    user: StoredUser | null;
+    loading: boolean;
+    isAuthenticated: boolean;
+    logout: () => Promise<void>;
+}
+
 export interface MyContextType {
-    mode: string;
+    mode: ThemeMode;
     toggleMode: () => void
     products: Product[];
+    productsLoading: boolean;
+    productsError: string | null;
     loadProducts: () => Promise<void>;
 }
 
@@ -58,6 +71,7 @@ export interface Showcase {
     label: string;
     category: string;
     subCategory?: string;
+    iconComponent?: IconType;
 }
 
 export interface ShowcaseCardProps {
@@ -88,7 +102,7 @@ export interface User {
     role: string;
 }
 
-export interface newUser {
+export interface NewUser {
     name: string;
     uid: string;
     email: string | null;
@@ -220,7 +234,7 @@ interface RazorpayError {
     source: string;
     step: string;
     reason: string;
-    metadata: Record<string, any>;
+    metadata: Record<string, unknown>;
 }
 
 export interface PaymentFailedPayload {
@@ -229,10 +243,10 @@ export interface PaymentFailedPayload {
 
 export interface StoredUser {
     uid: string;
-    email?: string;
-    name?: string;
-    role?: string;
-    mode?: 'light' | 'dark';
+    email?: string | null;
+    name?: string | null;
+    role?: UserRole;
+    mode?: ThemeMode;
 }
 
 
@@ -257,7 +271,7 @@ export interface PaymentInfo {
     amount:    number | null;
     email:     string | null;
     contact:   string | null;
-    error:     any      | null;
+    error:     Record<string, unknown> | null;
 }
 
 export interface RazorpayOrder {
@@ -280,3 +294,6 @@ export interface Order {
 export interface OrderWithId extends Order {
     id: string;
 }
+
+
+

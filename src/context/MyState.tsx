@@ -1,46 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import React, { startTransition, useEffect, useState } from 'react';
 import MyContext from './myContext';
-import { Product, MyContextType } from '@/types/type';
+import { type MyContextType, type Product, type ThemeMode } from '@/types/type';
 import { getAllProducts } from '@services/productService';
 
-const MyState: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
-    const [mode, setMode] = useState<string>(() => {
-        return localStorage.getItem('mode') ?? 'light';
+const MyState: React.FC<React.PropsWithChildren> = ({ children }) => {
+    const [mode, setMode] = useState<ThemeMode>(() => {
+        return (localStorage.getItem('mode') as ThemeMode) ?? 'light';
     });
     const [products, setProducts] = useState<Product[]>([]);
+    const [productsLoading, setProductsLoading] = useState(true);
+    const [productsError, setProductsError] = useState<string | null>(null);
 
     const toggleMode = () => {
         setMode(prev => {
             const next = prev === 'light' ? 'dark' : 'light';
-
-            document.body.style.backgroundColor =
-                next === 'dark' ? 'rgb(17, 24, 39)' : 'white';
             localStorage.setItem('mode', next);
-
-            const rawUser = localStorage.getItem('user');
-            if (rawUser) {
-                try {
-                    const storedUser = JSON.parse(rawUser) as { uid?: string; [key: string]: any };
-
-                    if (storedUser.uid) {
-                        storedUser.mode = next;
-                        localStorage.setItem('user', JSON.stringify(storedUser));
-                    }
-                } catch (err) {
-                    console.error('Error parsing localStorage.user:', err);
-                }
-            }
-
             return next;
         });
     };
 
     const loadProducts = async () => {
+        setProductsLoading(true);
+        setProductsError(null);
+
         try {
             const all = await getAllProducts();
-            setProducts(all);
+            startTransition(() => {
+                setProducts(all);
+            });
         } catch (err) {
             console.error('Failed to load products', err);
+            setProductsError('Could not load products right now.');
+        } finally {
+            setProductsLoading(false);
         }
     };
 
@@ -48,10 +40,18 @@ const MyState: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
         loadProducts();
     }, []);
 
+    useEffect(() => {
+        const root = document.documentElement;
+        root.classList.toggle('dark', mode === 'dark');
+        root.dataset.theme = mode;
+    }, [mode]);
+
     const contextValue: MyContextType = {
         mode,
         toggleMode,
         products,
+        productsLoading,
+        productsError,
         loadProducts,
     };
 
