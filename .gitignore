@@ -24,3 +24,13 @@ temp.txt
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright
+test-results/
+playwright-report/
+qa/
+
+# Agent tooling
+.claude/
+.agents/
+skills-lock.json
