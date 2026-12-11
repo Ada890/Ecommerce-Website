@@ -1,21 +1,21 @@
 import React, { useContext } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { FaBoxOpen } from 'react-icons/fa';
 import Layout from '@components/Layout';
 import MyContext from '@context/myContext';
 import { ProductCard } from '@components/ProductCard';
+import { Button } from '@/components/ui/Button';
+import { EmptyState, ProductGridSkeleton } from '@/components/ui/PageState';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { breadcrumbJsonLd, itemListJsonLd } from '@/utility/seo';
 
 const Category: React.FC = () => {
-    usePageMeta('Collections — NavBharat Khadi', 'Explore khadi collections by category.');
     const { category, subCategory } = useParams<{ category: string; subCategory?: string }>();
-    const { products, mode } = useContext(MyContext);
+    const { products, productsLoading } = useContext(MyContext);
 
-    // Normalize URL params to lowercase for case-insensitive matching
     const lcCategory = category?.toLowerCase() || '';
     const lcSub = subCategory?.toLowerCase();
 
-    // Filter products by category and optional subCategory (both lowercased)
     const filtered = products.filter(prod => {
         const prodCat = prod.category.toLowerCase();
         if (lcSub) {
@@ -27,7 +27,6 @@ const Category: React.FC = () => {
         return prodCat === lcCategory;
     });
 
-    // Combine and title-case heading
     const rawHeading = subCategory
         ? `${category} : ${subCategory}`
         : category || '';
@@ -42,24 +41,46 @@ const Category: React.FC = () => {
         )
         .join(' / ');
 
+    const collectionPath = `/category/${category ?? ''}${subCategory ? `/${subCategory}` : ''}`;
+
+    usePageMeta(
+        `${titleHeading || 'Collections'} — NavBharat Khadi`,
+        `Shop ${titleHeading || 'khadi'} from NavBharat Khadi Bhandar — handwoven in Mudhol, Karnataka.`,
+        {
+            canonicalPath: collectionPath,
+            jsonLd: [
+                breadcrumbJsonLd([
+                    { name: 'Home', path: '/' },
+                    { name: 'All Products', path: '/allproducts' },
+                    { name: titleHeading || 'Collections', path: collectionPath },
+                ]),
+                itemListJsonLd(titleHeading || 'Collections', filtered),
+            ],
+        },
+    );
+
     return (
         <Layout>
-            <div className={`max-w-7xl mx-auto p-4 ${mode === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                <h1
-                    className={`text-3xl font-bold mb-6 pb-2 inline-block border-b-2 ${
-                        mode === 'dark' ? 'border-gray-200' : 'border-gray-900'
-                    }`}
-                >
+            <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+                <h1 className="mb-6 inline-block border-b-2 border-sindoor-600 pb-2 font-display text-3xl font-bold tracking-tight text-content-strong">
                     {titleHeading}
                 </h1>
 
-                {filtered.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-20">
-                        <FaBoxOpen className="text-6xl mb-4 text-gray-400" />
-                        <p className="text-lg">No products found in this category.</p>
-                    </div>
+                {productsLoading ? (
+                    <ProductGridSkeleton count={8} />
+                ) : filtered.length === 0 ? (
+                    <EmptyState
+                        icon={<FaBoxOpen aria-hidden className="mb-4 text-6xl text-content-muted" />}
+                        title="No products found in this category"
+                        message="New pieces are added as our weavers finish them. Browse the full catalogue meanwhile."
+                        action={
+                            <Link to="/allproducts">
+                                <Button variant="secondary">Browse all products</Button>
+                            </Link>
+                        }
+                    />
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                         {filtered.map(product => (
                             <ProductCard key={product.id} product={product} />
                         ))}
@@ -71,5 +92,3 @@ const Category: React.FC = () => {
 };
 
 export default Category;
-
-

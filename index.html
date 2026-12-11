@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,12 +9,23 @@
     <meta name="description" content="Shop authentic handwoven khadi kurtas, shirts, pants and fabrics from NavBharat Khadi Bhandar. 25+ years of craftsmanship, natural dyes, fair wages for rural artisans. Delivery across India." />
     <meta name="keywords" content="khadi, handwoven, khadi kurta, khadi shirt, khadi fabric, Mudhol Karnataka, NavBharat Khadi, handmade clothing India" />
     <meta name="author" content="NavBharat Khadi Bhandar" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="format-detection" content="telephone=yes" />
+    <meta name="geo.region" content="IN-KA" />
+    <meta name="geo.placename" content="Mudhol, Karnataka" />
     <link rel="canonical" href="https://navbharat-khadi.web.app/" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text site summary for AI assistants" />
 
     <!-- Icons -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="theme-color" content="#1c1917" />
+    <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)" />
+
+    <!-- Origins the storefront reads images / data from -->
+    <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin />
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
+    <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -22,22 +33,32 @@
     <meta property="og:title" content="NavBharat Khadi Bhandar — Authentic Handwoven Khadi" />
     <meta property="og:description" content="Handwoven kurtas, shirts and fabrics crafted by rural artisans. 25+ years of trust. Shop natural-fibre khadi online." />
     <meta property="og:url" content="https://navbharat-khadi.web.app/" />
-    <meta property="og:image" content="https://navbharat-khadi.web.app/og-image.png" />
+    <meta property="og:image" content="https://navbharat-khadi.web.app/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://navbharat-khadi.web.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="NavBharat Khadi Bhandar — handwoven khadi clothing" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="NavBharat Khadi Bhandar — Authentic Handwoven Khadi" />
     <meta name="twitter:description" content="Handwoven kurtas, shirts and fabrics crafted by rural artisans in Karnataka." />
-    <meta name="twitter:image" content="https://navbharat-khadi.web.app/og-image.png" />
+    <meta name="twitter:image" content="https://navbharat-khadi.web.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="NavBharat Khadi Bhandar — handwoven khadi clothing" />
 
-    <!-- Structured data: LocalBusiness (Store) -->
+    <!-- Structured data: ClothingStore (LocalBusiness) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "ClothingStore",
+      "@id": "https://navbharat-khadi.web.app/#store",
       "name": "NavBharat Khadi Bhandar",
       "description": "Authentic handwoven khadi clothing and fabrics with 25+ years of craftsmanship.",
+      "url": "https://navbharat-khadi.web.app/",
+      "image": "https://navbharat-khadi.web.app/og-image.jpg",
+      "logo": "https://navbharat-khadi.web.app/favicon.png",
       "email": "navbharatkhadibhandar@gmail.com",
       "telephone": "+91 90601 50042",
       "address": {
@@ -48,8 +69,42 @@
         "postalCode": "587313",
         "addressCountry": "IN"
       },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 16.3255774,
+        "longitude": 75.2909779
+      },
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "09:30",
+        "closes": "20:30"
+      },
       "priceRange": "₹₹",
-      "foundingDate": "1999"
+      "foundingDate": "1999",
+      "currenciesAccepted": "INR",
+      "paymentAccepted": "Cash, UPI, Razorpay",
+      "areaServed": "India",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+91 90601 50042",
+        "contactType": "customer service",
+        "availableLanguage": ["en", "hi", "kn"]
+      }
+    }
+    </script>
+
+    <!-- Structured data: WebSite -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://navbharat-khadi.web.app/#website",
+      "name": "NavBharat Khadi Bhandar",
+      "alternateName": "NavBharat Khadi",
+      "url": "https://navbharat-khadi.web.app/",
+      "publisher": { "@id": "https://navbharat-khadi.web.app/#store" },
+      "inLanguage": "en-IN"
     }
     </script>
 
@@ -57,7 +112,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>NavBharat Khadi Bhandar requires JavaScript for shopping. Visit us at Lakkam building, Mudhol, Karnataka 587313 or call +91 90601 50042.</noscript>
+    <noscript>NavBharat Khadi Bhandar sells authentic handwoven khadi kurtas, shirts, pants and fabric by the metre. Visit Lakkam building, Mudhol, Karnataka 587313, call +91 90601 50042 or email navbharatkhadibhandar@gmail.com. This catalogue requires JavaScript for shopping.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import { FaRegTrashAlt, FaShoppingCart } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '@components/Layout';
@@ -15,13 +15,38 @@ import toast from 'react-hot-toast';
 import type { EnrichedCartItem } from '@/types/type';
 import { Button } from '@/components/ui/Button';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useUser } from '@hooks/useUser';
 
 const Cart: React.FC = () => {
-    usePageMeta('Your Cart — NavBharat Khadi', 'Review your selected khadi products before checkout.');
+    usePageMeta('Your Cart — NavBharat Khadi', 'Review your selected khadi products before checkout.', { noindex: true });
     const { products } = useContext(MyContext);
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
     const cartEntries = useSelector((state: RootState) => state.cart);
+    const { uid } = useUser();
+
+    // Cart lines whose product was deleted by an admin would otherwise linger
+    // forever and keep inflating the navbar badge.
+    const missingEntries = useMemo(() => {
+        if (products.length === 0) return [];
+        const availableIds = new Set(products.map(product => product.id));
+        return cartEntries.filter(entry => !availableIds.has(entry.productId));
+    }, [cartEntries, products]);
+
+    useEffect(() => {
+        if (!uid || missingEntries.length === 0) return;
+        for (const entry of missingEntries) {
+            void dispatch(
+                removeFromCartAsync({
+                    productId: entry.productId,
+                    size: entry.size,
+                    type: entry.type,
+                }),
+            )
+                .unwrap()
+                .catch(() => undefined);
+        }
+    }, [dispatch, missingEntries, uid]);
 
     const enriched = cartEntries
         .map(entry => {
@@ -92,7 +117,8 @@ const Cart: React.FC = () => {
     );
     const tax      = originalPrice * 0.1;
     const discount = originalPrice * 0.05;
-    const total    = originalPrice + tax - discount;
+    // Rounded to paise to match the server-side Razorpay amount.
+    const total    = Math.round((originalPrice + tax - discount) * 100) / 100;
 
     return (
         <Layout>

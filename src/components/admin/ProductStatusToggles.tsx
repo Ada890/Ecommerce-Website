@@ -1,35 +1,32 @@
-// src/components/admin/ProductStatusToggles.tsx
-import React from 'react'
-import { type ProductStatusProps } from '@/types/type.ts'
+import React from 'react';
+import type { ProductStatusProps } from '@/types/type';
 
 export const ProductStatusToggles: React.FC<ProductStatusProps> = ({
-                                                                       outOfStock,
-                                                                       comingSoon,
-                                                                       onToggle,
-                                                                   }) => (
-    <div className="flex gap-6">
-        {/* Out of Stock */}
-        <label className="flex items-center space-x-2 bg-red-600/20 px-4 py-2 rounded-lg hover:bg-red-600/30 transition">
+    outOfStock,
+    comingSoon,
+    onToggle,
+}) => (
+    <div className="flex flex-wrap gap-4">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-alt px-4 py-2.5 text-sm font-medium text-content-strong transition-colors hover:bg-surface">
             <input
                 type="checkbox"
                 name="outOfStock"
                 checked={outOfStock}
                 onChange={e => onToggle('outOfStock', e.target.checked)}
-                className="h-5 w-5 text-red-500 rounded focus:ring-red-400"
+                className="h-4 w-4 accent-red-600"
             />
-            <span className="text-white font-medium">Out of Stock</span>
+            <span>Out of Stock</span>
         </label>
 
-        {/* Coming Soon */}
-        <label className="flex items-center space-x-2 bg-yellow-600/20 px-4 py-2 rounded-lg hover:bg-yellow-600/30 transition">
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-surface-alt px-4 py-2.5 text-sm font-medium text-content-strong transition-colors hover:bg-surface">
             <input
                 type="checkbox"
                 name="comingSoon"
                 checked={comingSoon}
                 onChange={e => onToggle('comingSoon', e.target.checked)}
-                className="h-5 w-5 text-yellow-500 rounded focus:ring-yellow-400"
+                className="h-4 w-4 accent-sindoor-600"
             />
-            <span className="text-white font-medium">Coming Soon</span>
+            <span>Coming Soon</span>
         </label>
     </div>
-)
+);

@@ -3,11 +3,25 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
+    // Admin status derives from the admin-set custom claim, with a Firestore
+    // role fallback for accounts created before claims were provisioned.
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.role == 'admin' ||
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
     // Product imagery: public read, admin-only write
     match /products/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null
-        && request.auth.token.role == 'admin';
+      allow write: if isAdmin();
+    }
+
+    // Admin uploads use the `product-images` folder (see ImageListInput)
+    match /product-images/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Any other path: deny by default

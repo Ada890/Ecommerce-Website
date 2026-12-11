@@ -211,6 +211,197 @@ function sanitizeNotes(notes: Record<string, any> = {}): Record<string, string> 
     return sanitized;
 }
 
+
+/* -------------------------------------------------------------------------- */
+/* Admin "Collect payment" — custom Razorpay charges                          */
+/* -------------------------------------------------------------------------- */
+
+export type CustomPaymentMode = 'link' | 'checkout';
+
+type CreateCustomPaymentRequest = {
+    /** Amount in rupees, entered by the signed-in admin. */
+    amount: number;
+    mode?: CustomPaymentMode;
+    description?: string;
+    customerName?: string;
+    customerPhone?: string;
+    customerEmail?: string;
+};
+
+type CreateCustomPaymentResponse = {
+    id: string;
+    mode: CustomPaymentMode;
+    amount: number;
+    currency: string;
+    status: string;
+    shortUrl?: string;
+    paymentLinkId?: string;
+    orderId?: string;
+};
+
+const MIN_CUSTOM_PAYMENT_PAISE = 100; // ₹1
+const MAX_CUSTOM_PAYMENT_PAISE = 5_000_000; // ₹50,000
+
+/** Only admins may create arbitrary charges; identity comes from the verified token. */
+async function assertAdmin(context: CallableContext): Promise<{ uid: string; email: string | null }> {
+    if (!context.auth) {
+        throw new functions.https.HttpsError('unauthenticated', 'Sign in as an admin first.');
+    }
+
+    const uid = context.auth.uid;
+    if (context.auth.token.role === 'admin') {
+        return { uid, email: context.auth.token.email ?? null };
+    }
+
+    const snap = await admin.firestore().collection('users').doc(uid).get();
+    const role = snap.exists ? (snap.data() as { role?: string } | undefined)?.role : undefined;
+
+    if (role !== 'admin') {
+        throw new functions.https.HttpsError('permission-denied', 'Admin access required.');
+    }
+
+    return { uid, email: context.auth.token.email ?? null };
+}
+
+export const createCustomPayment = functions.https.onCall(
+    async (
+        data: CreateCustomPaymentRequest,
+        context: CallableContext,
+    ): Promise<CreateCustomPaymentResponse> => {
+        const { uid, email } = await assertAdmin(context);
+
+        const amountRupees = Number(data?.amount);
+        if (!Number.isFinite(amountRupees) || amountRupees <= 0) {
+            throw new functions.https.HttpsError('invalid-argument', 'Enter a valid amount.');
+        }
+
+        const amountPaise = Math.round(amountRupees * 100);
+        if (amountPaise < MIN_CUSTOM_PAYMENT_PAISE || amountPaise > MAX_CUSTOM_PAYMENT_PAISE) {
+            throw new functions.https.HttpsError(
+                'invalid-argument',
+                'Amount must be between ₹1 and ₹50,000.',
+            );
+        }
+
+        const mode: CustomPaymentMode = data?.mode === 'checkout' ? 'checkout' : 'link';
+        const description = String(data?.description ?? '').trim().slice(0, 190) || 'Counter sale';
+        const customerName = String(data?.customerName ?? '').trim().slice(0, 100);
+        const customerPhone = String(data?.customerPhone ?? '').trim().slice(0, 20);
+        const customerEmail = String(data?.customerEmail ?? '').trim().slice(0, 120);
+
+        const customer: Record<string, string> = {};
+        if (customerName) customer.name = customerName;
+        if (customerPhone) customer.contact = customerPhone;
+        if (customerEmail) customer.email = customerEmail;
+
+        try {
+            const razorpay = getRazorpayClient();
+            const db = admin.firestore();
+            const paymentRef = db.collection('customPayments').doc();
+
+            // Notes ride along on the payment entity, which lets the webhook settle
+            // this record even when Razorpay reports a plain payment.captured event.
+            const notes = {
+                kind: 'custom_payment',
+                customPaymentId: paymentRef.id,
+                createdBy: uid,
+            };
+
+            const baseDoc = {
+                amountPaise,
+                amount: amountRupees,
+                currency: 'INR',
+                mode,
+                description,
+                status: 'created',
+                createdBy: uid,
+                createdByEmail: email,
+                notes,
+                createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                ...(Object.keys(customer).length > 0 && { customer }),
+            };
+
+            if (mode === 'checkout') {
+                const order = await razorpay.orders.create({
+                    amount: amountPaise,
+                    currency: 'INR',
+                    receipt: `custom_${Date.now()}`,
+                    notes,
+                });
+
+                await paymentRef.set(
+                    { ...baseDoc, razorpayOrderId: order.id, status: order.status ?? 'created' },
+                    { merge: true },
+                );
+
+                return {
+                    id: paymentRef.id,
+                    mode,
+                    amount: amountPaise,
+                    currency: 'INR',
+                    status: String(order.status ?? 'created'),
+                    orderId: order.id,
+                };
+            }
+
+            const link = (await razorpay.paymentLink.create({
+                amount: amountPaise,
+                currency: 'INR',
+                accept_partial: false,
+                description,
+                reference_id: paymentRef.id,
+                notes,
+                // Reminders need somewhere to go; avoid asking Razorpay to
+                // send SMS/email reminders for a nameless walk-in charge.
+                reminder_enable: Boolean(customerPhone || customerEmail),
+                customer,
+                ...(Object.keys(customer).length > 0 && {
+                    notify: { sms: Boolean(customerPhone), email: Boolean(customerEmail) },
+                }),
+            })) as unknown as {
+                id: string;
+                short_url?: string;
+                status?: string;
+            };
+
+            const shortUrl = typeof link.short_url === 'string' ? link.short_url : undefined;
+
+            await paymentRef.set(
+                {
+                    ...baseDoc,
+                    paymentLinkId: link.id,
+                    ...(shortUrl && { shortUrl }),
+                    status: String(link.status ?? 'created'),
+                },
+                { merge: true },
+            );
+
+            return {
+                id: paymentRef.id,
+                mode,
+                amount: amountPaise,
+                currency: 'INR',
+                status: String(link.status ?? 'created'),
+                ...(shortUrl && { shortUrl }),
+                paymentLinkId: link.id,
+            };
+        } catch (error: any) {
+            console.error('Razorpay custom payment failed:', {
+                message: error?.message,
+                statusCode: error?.statusCode,
+            });
+
+            if (error instanceof functions.https.HttpsError) throw error;
+
+            throw new functions.https.HttpsError(
+                'internal',
+                'Could not create the payment. Please try again.',
+            );
+        }
+    },
+);
+
 export const razorpayWebhook = functions.https.onRequest(async (req, res) => {
     const rawBody = (req as any).rawBody.toString('utf8');
     const signature = req.headers['x-razorpay-signature'] as string;
@@ -239,8 +430,66 @@ export const razorpayWebhook = functions.https.onRequest(async (req, res) => {
     }
 
     const { event: evt, payload } = req.body;
-    if (evt !== 'payment.captured' && evt !== 'payment.failed') {
+
+    const PAYMENT_EVENTS = ['payment.captured', 'payment.failed'];
+    const PAYMENT_LINK_EVENTS = [
+        'payment_link.paid',
+        'payment_link.cancelled',
+        'payment_link.expired',
+    ];
+
+    if (![...PAYMENT_EVENTS, ...PAYMENT_LINK_EVENTS].includes(evt)) {
         res.status(200).send('Event ignored');
+        return;
+    }
+
+    const db = admin.firestore();
+
+    // ---- Admin "Collect payment" links -------------------------------------
+    // The link's reference_id is the customPayments document id.
+    if (PAYMENT_LINK_EVENTS.includes(evt)) {
+        const link = payload?.payment_link?.entity;
+        const customPaymentId: string | undefined = link?.reference_id;
+
+        if (!customPaymentId) {
+            res.status(200).send('No reference id');
+            return;
+        }
+
+        const linkStatus =
+            evt === 'payment_link.paid'
+                ? 'paid'
+                : evt === 'payment_link.cancelled'
+                  ? 'cancelled'
+                  : 'expired';
+        const linkPayment = payload?.payment?.entity;
+
+        try {
+            await db.collection('customPayments').doc(customPaymentId).set(
+                {
+                    status: linkStatus,
+                    paymentLinkStatus: link.status ?? linkStatus,
+                    ...(linkPayment && {
+                        paymentInfo: {
+                            paymentId: linkPayment.id ?? null,
+                            method: linkPayment.method ?? null,
+                            amount: linkPayment.amount ?? null,
+                            email: linkPayment.email ?? null,
+                            contact: linkPayment.contact ?? null,
+                        },
+                    }),
+                    ...(linkStatus === 'paid' && {
+                        paidAt: admin.firestore.FieldValue.serverTimestamp(),
+                    }),
+                    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                },
+                { merge: true },
+            );
+            res.status(200).send(`Payment link ${linkStatus}`);
+        } catch (err) {
+            console.error('Custom payment link update failed:', err);
+            res.status(500).send('Error saving payment link');
+        }
         return;
     }
 
@@ -249,8 +498,64 @@ export const razorpayWebhook = functions.https.onRequest(async (req, res) => {
     const isPaid = evt === 'payment.captured';
     const status = isPaid ? 'paid' : 'failed';
 
-    const db = admin.firestore();
+    // Counter/checkout charges made through the admin tool are stored in
+    // customPayments, not orders. Match by note first (works for link and order
+    // flows), then by Razorpay order id.
+    const customPaymentId: string | undefined = payment.notes?.customPaymentId;
+    let customRef: admin.firestore.DocumentReference | null = customPaymentId
+        ? db.collection('customPayments').doc(customPaymentId)
+        : null;
+
+    if (!customRef && orderId) {
+        const snap = await db
+            .collection('customPayments')
+            .where('razorpayOrderId', '==', orderId)
+            .limit(1)
+            .get();
+        if (!snap.empty) customRef = snap.docs[0].ref;
+    }
+
+    if (customRef) {
+        try {
+            await customRef.set(
+                {
+                    status,
+                    ...(orderId && { razorpayOrderId: orderId }),
+                    paymentInfo: {
+                        paymentId: isPaid ? payment.id : null,
+                        method: isPaid ? payment.method : null,
+                        amount: isPaid ? payment.amount : null,
+                        email: isPaid ? payment.email : null,
+                        contact: isPaid ? payment.contact : null,
+                        error: !isPaid ? payload.error ?? null : null,
+                    },
+                    ...(isPaid && { paidAt: admin.firestore.FieldValue.serverTimestamp() }),
+                    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                },
+                { merge: true },
+            );
+            res.status(200).send(`Custom payment ${status}`);
+        } catch (err) {
+            console.error('Custom payment update failed:', err);
+            res.status(500).send('Error saving custom payment');
+        }
+        return;
+    }
+
+    if (!orderId) {
+        res.status(200).send('No order id');
+        return;
+    }
+
     const orderRef = db.collection('orders').doc(orderId);
+
+    // Never create phantom orders for payments we do not recognise.
+    const orderSnap = await orderRef.get();
+    if (!orderSnap.exists) {
+        console.warn(`Webhook for unknown order ${orderId} — ignored`);
+        res.status(200).send('Unknown order ignored');
+        return;
+    }
 
     let notes: OrderNotes = {};
     try {

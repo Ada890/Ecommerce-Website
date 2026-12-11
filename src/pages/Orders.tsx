@@ -1,112 +1,133 @@
-import React, {useContext, useEffect, useState} from 'react';
-import {AiOutlineShoppingCart} from 'react-icons/ai';
-import Layout from '@components/Layout.tsx';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AiOutlineShoppingCart } from 'react-icons/ai';
+import { Link } from 'react-router-dom';
+import Layout from '@components/Layout';
 import Loader from '@components/Loader';
-import MyContext from '@context/myContext.ts';
-import {collection, getFirestore, onSnapshot, query, where} from 'firebase/firestore';
-import {useUser} from '@hooks/useUser';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { fireDB } from '@/firebase/FirebaseConfig';
+import { useUser } from '@hooks/useUser';
 import OrderDetailsModal from '@components/OrderDetailsModal';
-import {type Order, type OrderWithId} from '@/types/type.ts';
+import type { Order, OrderStatus, OrderWithId } from '@/types/type';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { normalizeOrder } from '@/utility/normalizeOrder';
+import { Badge, Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+
+function statusVariant(status: OrderStatus): 'success' | 'warning' | 'highlight' {
+    if (status === 'paid') return 'success';
+    if (status === 'pending') return 'warning';
+    return 'highlight';
+}
 
 const Orders: React.FC = () => {
-    usePageMeta('My Orders — NavBharat Khadi', 'Track and review your khadi orders.');
-    const { mode } = useContext(MyContext);
+    usePageMeta('My Orders — NavBharat Khadi', 'Track and review your khadi orders.', { noindex: true });
     const { uid } = useUser();
-    const db = getFirestore();
 
-    const [orders, setOrders] = useState<OrderWithId[]>([]);
+    const [orders, setOrders] = useState<OrderWithId[] | null>(null);
     const [selectedOrder, setSelectedOrder] = useState<OrderWithId | null>(null);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (!uid) return;
-        const q = query(collection(db, 'orders'), where('userId', '==', uid));
+        if (!uid) return () => {};
+        const q = query(collection(fireDB, 'orders'), where('userId', '==', uid));
 
         return onSnapshot(
             q,
             snapshot => {
                 const docs = snapshot.docs.map(d => ({ id: d.id, ...(d.data() as Order) }));
-                docs.sort((a, b) => {
-                    const aMs = a.placedAt.seconds * 1000 + a.placedAt.nanoseconds / 1e6;
-                    const bMs = b.placedAt.seconds * 1000 + b.placedAt.nanoseconds / 1e6;
-                    return bMs - aMs;
-                });
+                docs.sort((a, b) => normalizeOrder(b).placedAtMs - normalizeOrder(a).placedAtMs);
                 setOrders(docs);
-                setLoading(false);
             },
-            error => {
-                console.error('Orders listener failed:', error);
-                setLoading(false);
-            }
+            () => setOrders([]),
         );
-    }, [uid, db]);
-    const textColor = mode === 'dark' ? 'text-gray-100' : 'text-gray-900';
-    const bgColor   = mode === 'dark' ? 'bg-gray-800'   : 'bg-white';
+    }, [uid]);
 
-    const formatDate = (ts: { seconds: number; nanoseconds: number }) => {
-        const d = new Date(ts.seconds * 1000 + ts.nanoseconds / 1e6);
-        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    };
+    const orderList = useMemo(() => orders ?? [], [orders]);
+    const loading = Boolean(uid) && orders === null;
 
     return (
         <Layout>
-            <div className="p-6 max-w-5xl mx-auto">
+            <div className="mx-auto max-w-5xl p-4 sm:p-6">
                 {loading ? (
-                    <div className="flex justify-center py-20"><Loader /></div>
-                ) : orders.length === 0 ? (
-                    <div className={`${bgColor} ${textColor} flex flex-col items-center justify-center h-full min-h-[60vh] px-4 py-12 rounded-lg shadow-md`}>
-                        <AiOutlineShoppingCart size={64} className="text-gray-400" />
-                        <h2 className="mt-4 text-2xl font-semibold">No Orders Yet</h2>
-                        <p className="mt-2 text-sm">You haven’t placed any orders. Once you do, they’ll show up here.</p>
+                    <div className="flex justify-center py-20">
+                        <Loader label="Loading your orders" />
                     </div>
+                ) : orderList.length === 0 ? (
+                    <Card className="flex min-h-[55vh] flex-col items-center justify-center px-4 py-12 text-center">
+                        <AiOutlineShoppingCart size={56} className="text-content-muted" />
+                        <h1 className="mt-4 font-display text-2xl font-semibold text-content-strong">
+                            No Orders Yet
+                        </h1>
+                        <p className="mt-2 max-w-sm text-sm text-content-muted">
+                            You haven’t placed any orders yet. Once you do, they will appear here.
+                        </p>
+                        <Link to="/allproducts" className="mt-6">
+                            <Button>Explore Products</Button>
+                        </Link>
+                    </Card>
                 ) : (
                     <>
-                        <h1 className={`text-3xl font-bold mb-6 ${textColor}`}>My Orders</h1>
-                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {orders.map(o => (
-                                <div
-                                    key={o.id}
-                                    onClick={() => setSelectedOrder(o)}
-                                    className={`cursor-pointer p-6 rounded-xl shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition ${bgColor} ${textColor}`}
-                                >
-                                    <div className="flex justify-between items-center mb-4">
-                                        {/* use document ID (Razorpay order id) */}
-                                        <span className="text-sm text-gray-500">#{o.id}</span>
-                                        <span className="text-xs">{formatDate(o.placedAt)}</span>
-                                    </div>
+                        <div className="mb-6 flex items-baseline justify-between">
+                            <h1 className="font-display text-2xl font-bold tracking-tight text-content-strong sm:text-3xl">
+                                My Orders
+                            </h1>
+                            <span className="text-sm text-content-muted">
+                                {orderList.length} order{orderList.length === 1 ? '' : 's'}
+                            </span>
+                        </div>
 
-                                    {/* show “Order #…” since there’s no o.name */}
-                                    <h2 className="font-semibold text-lg mb-2">Order #{o.id}</h2>
+                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                            {orderList.map(order => {
+                                const norm = normalizeOrder(order);
+                                const dateLabel = norm.placedAtDate
+                                    ? norm.placedAtDate.toLocaleDateString('en-IN', {
+                                          day: 'numeric',
+                                          month: 'short',
+                                          year: 'numeric',
+                                      })
+                                    : 'Recent';
 
-                                    <p className="mb-2">{o.cartTotalItems} item(s)</p>
-
-                                    <span
-                                        className={`inline-block px-3 py-1 text-xs font-medium rounded-full ${
-                                            o.razorpayOrder.status === 'paid'
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-red-100 text-red-800'
-                                        }`}
+                                return (
+                                    <Card
+                                        key={order.id}
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => setSelectedOrder(order)}
+                                        onKeyDown={e => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedOrder(order);
+                                            }
+                                        }}
+                                        className="cursor-pointer p-5 transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
                                     >
-      {o.razorpayOrder.status === 'paid' ? 'SUCCESS' : 'FAILED'}
-    </span>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="truncate font-mono text-xs text-content-muted">
+                                                #{norm.id}
+                                            </span>
+                                            <span className="shrink-0 text-xs text-content-muted">{dateLabel}</span>
+                                        </div>
 
-                                    {/* pull the paid amount from paymentInfo */}
-                                    <p className="mt-4 text-xl font-bold">
-                                        ₹{(o.paymentInfo.amount! / 100).toLocaleString('en-IN')}
-                                    </p>
-                                </div>
-                            ))}
+                                        <div className="mt-3 flex items-center justify-between">
+                                            <p className="text-sm font-medium text-content">
+                                                {norm.totalItemsCount} item{norm.totalItemsCount === 1 ? '' : 's'}
+                                            </p>
+                                            <Badge variant={statusVariant(norm.status)}>
+                                                {norm.status.toUpperCase()}
+                                            </Badge>
+                                        </div>
 
+                                        <p className="mt-4 font-mono text-xl font-bold text-content-strong">
+                                            ₹{norm.amountRupees.toLocaleString('en-IN')}
+                                        </p>
+                                    </Card>
+                                );
+                            })}
                         </div>
                     </>
                 )}
 
                 {selectedOrder && (
-                    <OrderDetailsModal
-                        order={selectedOrder}
-                        onClose={() => setSelectedOrder(null)}
-                    />
+                    <OrderDetailsModal order={selectedOrder} onClose={() => setSelectedOrder(null)} />
                 )}
             </div>
         </Layout>
@@ -114,5 +135,3 @@ const Orders: React.FC = () => {
 };
 
 export default Orders;
-
-

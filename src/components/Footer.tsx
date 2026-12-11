@@ -8,6 +8,8 @@ import {
     quickLinks, DEVELOPER,
 } from '../constants/constants.ts';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const Footer: React.FC = () => {
     return (
         <footer className="border-t border-white/5 bg-charcoal-950 text-khadi-300">
@@ -90,7 +92,7 @@ const Footer: React.FC = () => {
 
                 {/* Bottom Row */}
                 <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-sm text-khadi-500 sm:flex-row sm:text-left">
-                    <p>&copy; {new Date().getFullYear()} {STORE_NAME}. All rights reserved.</p>
+                    <p>&copy; {CURRENT_YEAR} {STORE_NAME}. All rights reserved.</p>
                     <p className="flex items-center gap-1.5">
                         Handloom mark of authentic khadi
                         <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-sindoor-500" />

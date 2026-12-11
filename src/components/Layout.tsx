@@ -34,7 +34,7 @@ const Layout: React.FC<LayoutProps> = ({
                 Skip to main content
             </a>
             <Navbar/>
-            <main id="main-content" className="flex-1 pt-[4.5rem]">
+            <main id="main-content" tabIndex={-1} className="flex-1 pt-16">
                 {children}
             </main>
             <Footer/>

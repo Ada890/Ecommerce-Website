@@ -1,95 +1,98 @@
-import React, {useContext, useState} from 'react';
+import React, { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@components/Layout';
-import {
-    FaBoxOpen,
-    FaUserAlt,
-    FaRegMoneyBillAlt,
-    FaPlusCircle
-} from 'react-icons/fa';
-import DashboardTab from '@components/admin/DashboardTab.tsx';
+import { FaBoxOpen, FaUserAlt, FaRegMoneyBillAlt, FaPlusCircle, FaRupeeSign } from 'react-icons/fa';
+import DashboardTab from '@components/admin/DashboardTab';
 import MyContext from '@context/myContext';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Dashboard: React.FC = () => {
-    const { mode } = useContext(MyContext);
+    usePageMeta('Admin Console — NavBharat Khadi', 'Manage inventory, customers, and orders.', { noindex: true });
 
-    const [totalProducts, setTotalProducts] = useState<number>(0);
+    const { products, productsLoading } = useContext(MyContext);
+    const totalProducts = products.length;
+
     const [totalUsers, setTotalUsers] = useState<number>(0);
     const [totalSales, setTotalSales] = useState<number>(0);
 
-    const summaryCardClass =
-        mode === 'dark'
-            ? 'bg-gray-800 text-white'
-            : 'bg-white text-gray-900';
-
-
     return (
         <Layout>
-            <div className="max-w-7xl mx-auto px-4 py-6">
-
-                {/* Page Title */}
-                <h2 className={`text-2xl font-bold mb-6 ${
-                        mode === 'dark' ? 'text-white' : 'text-gray-900'
-                    }`}>
-                    Dashboard
-                </h2>
-
-                {/* Top Summary Cards */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-                    <div
-                        className={`w-full sm:w-auto p-6 rounded-lg shadow-inner ${summaryCardClass} flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left`}
-                    >
-                        <FaBoxOpen className="text-3xl mb-2 sm:mb-0 sm:mr-4"/>
-                        <div>
-                            <p className="text-sm">Total Products</p>
-                            <p className="text-2xl font-bold">{totalProducts}</p>
-                        </div>
+            <div className="admin-surface mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                {/* Header */}
+                <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                        <h1 className="font-display text-2xl font-bold tracking-tight text-content-strong sm:text-3xl">
+                            Store Operations &amp; Admin
+                        </h1>
+                        <p className="mt-1 text-sm text-content-muted">
+                            Monitor paid revenue, customer accounts, and product inventory.
+                        </p>
                     </div>
-
-                    <div
-                        className={`w-full sm:w-auto p-6 rounded-lg shadow-inner ${summaryCardClass} flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left`}
-                    >
-                        <FaUserAlt className="text-3xl mb-2 sm:mb-0 sm:mr-4"/>
-                        <div>
-                            <p className="text-sm">Total Users</p>
-                            <p className="text-2xl font-bold">{totalUsers}</p>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Link to="/custom-payment">
+                            <Button variant="secondary" size="md">
+                                <FaRupeeSign aria-hidden />
+                                <span>Collect Payment</span>
+                            </Button>
+                        </Link>
+                        <Link to="/add-product">
+                            <Button size="md">
+                                <FaPlusCircle aria-hidden />
+                                <span>Add Product</span>
+                            </Button>
+                        </Link>
                     </div>
+                </div>
 
-                    <div
-                        className={`w-full sm:w-auto p-6 rounded-lg shadow-inner ${summaryCardClass} flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left`}
-                    >
-                        <FaRegMoneyBillAlt className="text-3xl mb-2 sm:mb-0 sm:mr-4"/>
+                {/* Top Summary KPIs */}
+                <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <Card className="flex items-center gap-4 p-5">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-dye-100 text-indigo-dye-700 dark:bg-indigo-dye-900/70 dark:text-indigo-dye-300">
+                            <FaBoxOpen className="text-xl" aria-hidden />
+                        </span>
                         <div>
-                            <p className="text-sm">Total Sales</p>
-                            <p className="text-2xl font-bold">
-                                ₹ {totalSales.toLocaleString('en-IN')}
+                            <p className="text-xs font-semibold uppercase tracking-wider text-content-muted">
+                                Catalog Products
+                            </p>
+                            <p className="mt-0.5 font-mono text-2xl font-bold text-content-strong">
+                                {productsLoading ? '—' : totalProducts.toLocaleString('en-IN')}
                             </p>
                         </div>
-                    </div>
+                    </Card>
+
+                    <Card className="flex items-center gap-4 p-5">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sindoor-100 text-sindoor-700 dark:bg-sindoor-900/60 dark:text-sindoor-300">
+                            <FaUserAlt className="text-xl" aria-hidden />
+                        </span>
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-content-muted">
+                                Registered Users
+                            </p>
+                            <p className="mt-0.5 font-mono text-2xl font-bold text-content-strong">
+                                {totalUsers.toLocaleString('en-IN')}
+                            </p>
+                        </div>
+                    </Card>
+
+                    <Card className="flex items-center gap-4 p-5">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300">
+                            <FaRegMoneyBillAlt className="text-xl" aria-hidden />
+                        </span>
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-content-muted">
+                                Settled Revenue
+                            </p>
+                            <p className="mt-0.5 font-mono text-2xl font-bold text-content-strong">
+                                ₹{totalSales.toLocaleString('en-IN')}
+                            </p>
+                        </div>
+                    </Card>
                 </div>
 
-                    {/* Add Product Button (below summary, above tabs) */}
-                <div className="flex justify-end mb-6">
-                    <Link
-                        to="/add-product"
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-md transition text-white ${
-                            mode === 'dark'
-                                ? 'bg-blue-950 hover:bg-blue-900'
-                                : 'bg-blue-800 hover:bg-blue-700'
-                        }`}
-                    >
-                        <FaPlusCircle/>
-                        <span>Add Product</span>
-                    </Link>
-                </div>
-
-
-                    {/* Dashboard Tabs */}
-                <DashboardTab
-                    setTotalProducts={setTotalProducts}
-                    setTotalUsers={setTotalUsers}
-                    setTotalSales={setTotalSales} />
+                {/* Dashboard Tabs */}
+                <DashboardTab setTotalUsers={setTotalUsers} setTotalSales={setTotalSales} />
             </div>
         </Layout>
     );

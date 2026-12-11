@@ -18,9 +18,20 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 );
 Textarea.displayName = 'Textarea';
 
-export function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
+export function FieldLabel({
+    children,
+    htmlFor,
+    className,
+}: {
+    children: React.ReactNode;
+    htmlFor?: string;
+    className?: string;
+}) {
     return (
-        <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-content-strong">
+        <label
+            htmlFor={htmlFor}
+            className={cn('mb-1.5 block text-sm font-medium text-content-strong', className)}
+        >
             {children}
         </label>
     );
@@ -29,7 +40,7 @@ export function FieldLabel({ children, htmlFor }: { children: React.ReactNode; h
 export function FieldError({ message }: { message?: string }) {
     if (!message) return null;
     return (
-        <p role="alert" className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-1.5 text-sm font-medium text-danger">
             {message}
         </p>
     );

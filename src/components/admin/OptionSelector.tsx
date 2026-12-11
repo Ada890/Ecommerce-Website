@@ -1,50 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { SizeOption, OptionSelectorProps } from '@/types/type';
 
-
+const EMPTY_SELECTION: string[] = [];
 
 const OptionSelector: React.FC<OptionSelectorProps> = ({
-                                                           category,
-                                                           optionSet,
-                                                           initialSelectedSizes = [],
-                                                           initialSelectedTypes = [],
-                                                           onChange,
-                                                       }) => {
+    category,
+    optionSet,
+    initialSelectedSizes = EMPTY_SELECTION,
+    initialSelectedTypes = EMPTY_SELECTION,
+    onChange,
+}) => {
     const { sizes, types = [] } = optionSet;
 
     const [selectedSizes, setSelectedSizes] = useState<string[]>(initialSelectedSizes);
     const [selectedTypes, setSelectedTypes] = useState<string[]>(initialSelectedTypes);
 
-    // propagate to parent whenever selections change
-    useEffect(() => {
+    const emit = (nextSizes: string[], nextTypes: string[]) => {
         onChange({
             category,
-            availableSizes: selectedSizes,
-            availableTypes: selectedTypes,
+            availableSizes: nextSizes,
+            availableTypes: nextTypes,
         });
-    }, [category, selectedSizes, selectedTypes, onChange]);
+    };
 
     const toggleSize = (primary: string) => {
-        setSelectedSizes(curr =>
-            curr.includes(primary)
-                ? curr.filter(p => p !== primary)
-                : [...curr, primary]
-        );
+        const next = selectedSizes.includes(primary)
+            ? selectedSizes.filter(p => p !== primary)
+            : [...selectedSizes, primary];
+        setSelectedSizes(next);
+        emit(next, selectedTypes);
     };
 
     const toggleType = (t: string) => {
-        setSelectedTypes(curr =>
-            curr.includes(t)
-                ? curr.filter(x => x !== t)
-                : [...curr, t]
-        );
+        const next = selectedTypes.includes(t)
+            ? selectedTypes.filter(x => x !== t)
+            : [...selectedTypes, t];
+        setSelectedTypes(next);
+        emit(selectedSizes, next);
     };
 
     return (
-        <div className="space-y-6">
-            {/* Sizes */}
+        <div className="space-y-5 rounded-xl border border-line bg-surface-alt p-4">
             <div>
-                <h2 className="text-lg font-medium mb-2">Available Sizes for {category}</h2>
+                <h2 className="mb-2.5 text-sm font-semibold text-content-strong">
+                    Available Sizes for {category}
+                </h2>
                 <div className="flex flex-wrap gap-2">
                     {sizes.map((opt: SizeOption) => {
                         const active = selectedSizes.includes(opt.primary);
@@ -52,31 +52,35 @@ const OptionSelector: React.FC<OptionSelectorProps> = ({
                             <button
                                 type="button"
                                 key={opt.primary}
+                                aria-pressed={active}
                                 onClick={() => toggleSize(opt.primary)}
-                                className={`px-3 py-1 border rounded-md ${
+                                className={`rounded-xl border px-3 py-1.5 text-sm transition-colors ${
                                     active
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100'
+                                        ? 'border-indigo-dye-700 bg-indigo-dye-700 text-white dark:bg-indigo-dye-500 dark:text-charcoal-950'
+                                        : 'border-line bg-surface-raised text-content-strong hover:bg-surface'
                                 }`}
                             >
-                                <div className="flex flex-col items-center">
-                                    <span className="text-sm font-medium">{opt.primary}</span>
-                                    {opt.secondary && (
-                                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {opt.secondary}
-                    </span>
-                                    )}
-                                </div>
+                                <span className="block font-medium">{opt.primary}</span>
+                                {opt.secondary && (
+                                    <span
+                                        className={`block text-xs ${
+                                            active ? 'opacity-80' : 'text-content-muted'
+                                        }`}
+                                    >
+                                        {opt.secondary}
+                                    </span>
+                                )}
                             </button>
                         );
                     })}
                 </div>
             </div>
 
-            {/* Types (if any) */}
             {types.length > 0 && (
                 <div>
-                    <h2 className="text-lg font-medium mb-2">Available Types for {category}</h2>
+                    <h2 className="mb-2.5 text-sm font-semibold text-content-strong">
+                        Available Types for {category}
+                    </h2>
                     <div className="flex flex-wrap gap-2">
                         {types.map(t => {
                             const active = selectedTypes.includes(t);
@@ -84,11 +88,12 @@ const OptionSelector: React.FC<OptionSelectorProps> = ({
                                 <button
                                     type="button"
                                     key={t}
+                                    aria-pressed={active}
                                     onClick={() => toggleType(t)}
-                                    className={`px-3 py-1 border rounded-md ${
+                                    className={`rounded-xl border px-3.5 py-1.5 text-sm font-medium transition-colors ${
                                         active
-                                            ? 'bg-blue-600 text-white'
-                                            : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100'
+                                            ? 'border-indigo-dye-700 bg-indigo-dye-700 text-white dark:bg-indigo-dye-500 dark:text-charcoal-950'
+                                            : 'border-line bg-surface-raised text-content-strong hover:bg-surface'
                                     }`}
                                 >
                                     {t}

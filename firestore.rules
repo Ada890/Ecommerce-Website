@@ -56,6 +56,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------- Admin custom payments ----------
+    // Written only by Cloud Functions (payment links / orders + webhook).
+    match /customPayments/{paymentId} {
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+      allow write: if false;
+    }
+
     // ---------- Default deny ----------
     match /{document=**} {
       allow read, write: if false;

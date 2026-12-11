@@ -3,5 +3,28 @@ Allow: /
 Disallow: /dashboard
 Disallow: /add-product
 Disallow: /update-product
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+Disallow: /wishlist
+
+# Answer engines and AI assistants may read the public catalogue.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
 
 Sitemap: https://navbharat-khadi.web.app/sitemap.xml

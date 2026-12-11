@@ -1,11 +1,9 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics, isSupported } from "firebase/analytics";
-import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
-import { getStorage } from "firebase/storage";
+import { initializeApp } from 'firebase/app';
+import { getAnalytics, isSupported } from 'firebase/analytics';
+import { getFirestore } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
+import { getStorage } from 'firebase/storage';
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -16,14 +14,13 @@ const firebaseConfig = {
     measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const fireDB = getFirestore(app);
 const storage = getStorage(app);
 
-const analytics = typeof window !== 'undefined'
-    ? isSupported().then(supported => (supported ? getAnalytics(app) : null))
-    : Promise.resolve(null);
+if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
+    void isSupported().then(supported => (supported ? getAnalytics(app) : null));
+}
 
-export { fireDB, auth, analytics, storage };
+export { fireDB, auth, storage };

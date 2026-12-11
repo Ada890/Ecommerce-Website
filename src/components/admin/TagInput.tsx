@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
 import { FaTag, FaTimes } from 'react-icons/fa';
-import { type TagInputProps } from '@/types/type.ts';
+import type { TagInputProps } from '@/types/type';
+import { FieldLabel, Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Card';
 
-export const TagInput: React.FC<TagInputProps & { label?: string }> = ({ tags, onAdd, onRemove, placeholder = 'Add tag', label = 'Tags' }) => {
+export const TagInput: React.FC<TagInputProps> = ({
+    tags,
+    onAdd,
+    onRemove,
+    placeholder = 'Add tag (e.g. top-collection, shirt)',
+    label = 'Tags',
+}) => {
     const [input, setInput] = useState('');
 
     const handleAdd = () => {
@@ -15,34 +24,43 @@ export const TagInput: React.FC<TagInputProps & { label?: string }> = ({ tags, o
 
     return (
         <div>
-            <label className="block mb-2 text-white">{label}</label>
+            <FieldLabel htmlFor="admin-tag-input">{label}</FieldLabel>
             <div className="flex gap-2">
-                <input
+                <Input
+                    id="admin-tag-input"
                     type="text"
-                    className="flex-grow px-4 py-2 rounded-md bg-white text-black"
                     placeholder={placeholder}
                     value={input}
                     onChange={e => setInput(e.target.value)}
+                    onKeyDown={e => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAdd();
+                        }
+                    }}
                 />
-                <button
-                    type="button"
-                    onClick={handleAdd}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-                >
+                <Button type="button" variant="secondary" onClick={handleAdd} aria-label="Add tag">
                     <FaTag />
-                </button>
+                    <span>Add</span>
+                </Button>
             </div>
-            <div className="flex flex-wrap gap-2 mt-2">
-                {tags.map((tag, idx) => (
-                    <span key={idx} className="flex items-center gap-1 px-2 py-1 bg-blue-200 text-blue-900 rounded-full">
-            {tag}
-                        <FaTimes
-                            className="cursor-pointer"
-                            onClick={() => onRemove(idx)}
-                        />
-          </span>
-                ))}
-            </div>
+            {tags.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                    {tags.map((tag, idx) => (
+                        <Badge key={tag} variant="default" className="gap-1.5 py-1 pl-3 pr-2">
+                            <span>{tag}</span>
+                            <button
+                                type="button"
+                                aria-label={`Remove tag ${tag}`}
+                                onClick={() => onRemove(idx)}
+                                className="rounded-full p-0.5 transition-colors hover:bg-black/10"
+                            >
+                                <FaTimes size={10} />
+                            </button>
+                        </Badge>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

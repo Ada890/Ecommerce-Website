@@ -3,28 +3,18 @@ import MyContext from '@context/myContext';
 import { ProductCard } from './ProductCard';
 import { sections } from '../constants/constants.ts';
 import { Link } from 'react-router-dom';
+import { EmptyState, ErrorState, ProductGridSkeleton } from '@/components/ui/PageState';
 
-export const ProductList: React.FC = () => {
+const ProductList: React.FC = () => {
     const { products, productsLoading, productsError, loadProducts } = useContext(MyContext);
 
     if (productsLoading) {
         return (
-            <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading products">
+            <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
                 {[0, 1].map(section => (
                     <div key={section}>
-                        <div className="mb-5 h-8 w-52 animate-pulse rounded-lg bg-khadi-200 dark:bg-charcoal-800" />
-                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                            {[0, 1, 2, 3].map(i => (
-                                <div key={i} className="overflow-hidden rounded-card border border-line bg-surface-raised shadow-card">
-                                    <div className="aspect-square w-full animate-pulse bg-khadi-100 dark:bg-charcoal-900 md:aspect-[4/3]" />
-                                    <div className="space-y-2 p-4">
-                                        <div className="h-4 w-3/4 animate-pulse rounded bg-khadi-200 dark:bg-charcoal-800" />
-                                        <div className="h-3 w-full animate-pulse rounded bg-khadi-100 dark:bg-charcoal-900" />
-                                        <div className="h-5 w-20 animate-pulse rounded bg-khadi-200 dark:bg-charcoal-800" />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                        <div className="mb-5 h-8 w-52 animate-pulse rounded-lg bg-khadi-200 motion-reduce:animate-none dark:bg-charcoal-800" />
+                        <ProductGridSkeleton count={4} />
                     </div>
                 ))}
             </div>
@@ -33,24 +23,22 @@ export const ProductList: React.FC = () => {
 
     if (productsError) {
         return (
-            <div className="flex flex-col items-center justify-center px-4 py-24 text-center">
-                <p className="font-display text-xl font-semibold text-content-strong">{productsError}</p>
-                <button
-                    onClick={loadProducts}
-                    className="mt-4 rounded-xl bg-indigo-dye-700 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-dye-800 dark:bg-indigo-dye-500 dark:text-charcoal-950 dark:hover:bg-indigo-dye-400"
-                >
-                    Try Again
-                </button>
-            </div>
+            <ErrorState
+                title={productsError}
+                message="Please check your connection and try again."
+                onRetry={loadProducts}
+                className="py-24"
+            />
         );
     }
 
     if (!products || products.length === 0) {
         return (
-            <div className="px-4 py-24 text-center">
-                <p className="font-display text-2xl font-semibold text-content-strong">No products yet</p>
-                <p className="mt-2 text-content-muted">Our weavers are busy at the loom — check back soon.</p>
-            </div>
+            <EmptyState
+                title="No products yet"
+                message="Our weavers are busy at the loom — check back soon."
+                className="py-24"
+            />
         );
     }
 
@@ -61,14 +49,19 @@ export const ProductList: React.FC = () => {
                 if (!filtered.length) return null;
 
                 return (
-                    <section key={sec.tag} className={`texture-weave px-4 py-10 sm:px-6 lg:px-8 ${''}`}>
+                    <section key={sec.tag} className="texture-weave px-4 py-10 sm:px-6 lg:px-8">
                         <div className="mx-auto max-w-7xl">
                             <div className="mb-6 flex items-end justify-between gap-4">
-                                <div>
+                                {/* The short rule under the title grows to the
+                                    heading's full width on hover/focus. */}
+                                <div className="group w-fit">
                                     <h2 className="font-display text-2xl font-bold tracking-tight text-content-strong sm:text-3xl">
                                         {sec.title}
                                     </h2>
-                                    <div aria-hidden className="mt-2 h-1 w-16 rounded-full bg-sindoor-600" />
+                                    <div
+                                        aria-hidden
+                                        className="mt-2 h-1 w-16 rounded-full bg-sindoor-600 transition-[width] duration-300 ease-out group-hover:w-full motion-reduce:transition-none"
+                                    />
                                 </div>
                                 <Link
                                     to={`/category/${sec.tag}`}

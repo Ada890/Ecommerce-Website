@@ -8,7 +8,7 @@ import type { CoreValue, TeamMember } from '@/types/type';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const AboutUs: React.FC = () => {
-    usePageMeta('About Us — NavBharat Khadi Bhandar', '25+ years of khadi craftsmanship in Mudhol, Karnataka.');
+    usePageMeta('About Us — NavBharat Khadi Bhandar', '25+ years of khadi craftsmanship in Mudhol, Karnataka.', { canonicalPath: '/about-us' });
     const { mode } = useContext(MyContext);
 
     return (
@@ -81,12 +81,12 @@ const AboutUs: React.FC = () => {
                                     className={`${mode === 'dark' ? 'bg-gray-700' : 'bg-gray-100'} p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow flex flex-col items-start space-y-3`}
                                 >
                                     <div className="flex items-center space-x-2">
-                                        <IconComponent className={`${value.colorClass} w-5 h-5`} />
+                                        <IconComponent className={value.colorClass + ' w-5 h-5'} />
                                         <h3 className={`${mode === 'dark' ? 'text-gray-100' : 'text-gray-900'} text-xl font-semibold`}>
                                             {value.title}
                                         </h3>
                                     </div>
-                                    <p className={`${mode === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{value.description}</p>
+                                    <p className={mode === 'dark' ? 'text-gray-300' : 'text-gray-600'}>{value.description}</p>
                                 </div>
                             );
                         })}

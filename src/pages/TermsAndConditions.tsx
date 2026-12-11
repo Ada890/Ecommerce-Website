@@ -38,8 +38,8 @@ const TermsAndConditions: React.FC = () => {
                                         <h2 className={`${headingText} text-xl font-semibold`}>{section.title}</h2>
                                     </div>
                                     <div className="space-y-2 text-sm">
-                                        {section.content.map((paragraph, pIdx) => (
-                                            <p key={pIdx} className={bodyText}>
+                                        {section.content.map(paragraph => (
+                                            <p key={paragraph} className={bodyText}>
                                                 {paragraph}
                                             </p>
                                         ))}

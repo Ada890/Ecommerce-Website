@@ -2,14 +2,19 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, fireDB } from '@/firebase/FirebaseConfig';
-import type { AuthContextType, StoredUser, UserRole } from '@/types/type';
+import { USER_ROLES, type AuthContextType, type StoredUser, type ThemeMode, type UserRole } from '@/types/type';
+import { getStoredUser } from '@/utility/getStoredUser';
 
 const USER_STORAGE_KEY = 'user';
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-function readStoredMode() {
+function readStoredMode(): ThemeMode {
     return localStorage.getItem('mode') === 'dark' ? 'dark' : 'light';
+}
+
+function isValidRole(role: unknown): role is UserRole {
+    return typeof role === 'string' && (USER_ROLES as readonly string[]).includes(role);
 }
 
 function persistUser(user: StoredUser | null) {
@@ -22,7 +27,7 @@ function persistUser(user: StoredUser | null) {
 }
 
 export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
-    const [user, setUser] = useState<StoredUser | null>(null);
+    const [user, setUser] = useState<StoredUser | null>(() => getStoredUser());
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -37,22 +42,21 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
             try {
                 const userDocRef = doc(fireDB, 'users', firebaseUser.uid);
                 const userSnap = await getDoc(userDocRef);
-                const firestoreRole = userSnap.exists() ? (userSnap.data().role as UserRole | undefined) : undefined;
-                const firestoreName = userSnap.exists() ? (userSnap.data().name as string | undefined) : undefined;
+                const data = userSnap.exists() ? userSnap.data() : undefined;
+                const firestoreRole = isValidRole(data?.role) ? data.role : 'user';
+                const firestoreName = typeof data?.name === 'string' ? data.name : undefined;
 
                 const nextUser: StoredUser = {
                     uid: firebaseUser.uid,
                     email: firebaseUser.email,
                     name: firestoreName ?? firebaseUser.displayName,
-                    role: firestoreRole ?? 'user',
+                    role: firestoreRole,
                     mode: readStoredMode(),
                 };
 
                 persistUser(nextUser);
                 setUser(nextUser);
-            } catch (error) {
-                console.error('Failed to hydrate auth session', error);
-
+            } catch {
                 const nextUser: StoredUser = {
                     uid: firebaseUser.uid,
                     email: firebaseUser.email,
@@ -71,20 +75,24 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
         return unsubscribe;
     }, []);
 
-    const value = useMemo<AuthContextType>(() => ({
-        user,
-        loading,
-        isAuthenticated: Boolean(user),
-        logout: async () => {
-            await signOut(auth);
-            persistUser(null);
-        },
-    }), [loading, user]);
+    const value = useMemo<AuthContextType>(
+        () => ({
+            user,
+            loading,
+            isAuthenticated: Boolean(user),
+            logout: async () => {
+                await signOut(auth);
+                persistUser(null);
+                setUser(null);
+            },
+        }),
+        [loading, user],
+    );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export function useAuth() {
+export function useAuth(): AuthContextType {
     const context = useContext(AuthContext);
 
     if (!context) {

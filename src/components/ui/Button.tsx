@@ -15,7 +15,7 @@ const buttonVariants = cva(
                 highlight:
                     'bg-sindoor-600 text-white shadow-sm hover:bg-sindoor-700 dark:bg-sindoor-500 dark:hover:bg-sindoor-400',
                 ghost: 'text-content hover:bg-surface-alt',
-                danger: 'bg-red-600 text-white shadow-sm hover:bg-red-700',
+                danger: 'bg-danger text-white shadow-sm hover:bg-danger/90 dark:text-charcoal-950',
             },
             size: {
                 sm: 'h-9 px-3 text-sm',

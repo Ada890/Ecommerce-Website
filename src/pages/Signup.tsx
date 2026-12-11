@@ -13,7 +13,7 @@ import { Input, FieldLabel } from '@/components/ui/Input';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Signup: React.FC = () => {
-    usePageMeta('Sign Up — NavBharat Khadi', 'Create your NavBharat Khadi account.');
+    usePageMeta('Sign Up — NavBharat Khadi', 'Create your NavBharat Khadi account.', { noindex: true });
     const [name, setName] = useState<string>('');
     const [phone, setPhone] = useState<string>('');
     const [email, setEmail] = useState<string>('');
@@ -73,7 +73,7 @@ const Signup: React.FC = () => {
             setEmail('');
             setPassword('');
             setConfirmPassword('');
-            navigate('/login');
+            void navigate('/login');
         } catch (error) {
             if ((error as { code?: string }).code === 'auth/email-already-in-use') {
                 toast.error('Email is already in use.');

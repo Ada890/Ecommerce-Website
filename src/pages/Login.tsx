@@ -10,13 +10,13 @@ import { doc, getDoc } from 'firebase/firestore';
 import {setCart} from "@redux/cartSlice.tsx";
 import {useDispatch} from "react-redux";
 import type {AppDispatch} from "@redux/store.tsx";
-import type { CartState } from '@redux/cartSlice';
+import { toCartEntries } from '@utility/cart';
 import { Button } from '@/components/ui/Button';
 import { Input, FieldLabel } from '@/components/ui/Input';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const Login: React.FC = () => {
-    usePageMeta('Login — NavBharat Khadi', 'Log in to your NavBharat Khadi account.');
+    usePageMeta('Login — NavBharat Khadi', 'Log in to your NavBharat Khadi account.', { noindex: true });
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -37,10 +37,11 @@ const Login: React.FC = () => {
 
             const userDocRef = doc(fireDB, "users", userCredential.user.uid);
             const userSnap = await getDoc(userDocRef);
-            const serverCart = userSnap.exists() && Array.isArray(userSnap.data().cart)
-                ? (userSnap.data().cart as CartState) : [];
-            dispatch(setCart(serverCart));
-            const role = userSnap.exists() && userSnap.data().role ? userSnap.data().role : 'user';
+            const data: unknown = userSnap.exists() ? userSnap.data() : null;
+            const record =
+                data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
+            dispatch(setCart(toCartEntries(record.cart)));
+            const role = record.role === 'admin' ? 'admin' : 'user';
             const persistedMode = localStorage.getItem('mode') ?? 'light';
 
             const userData = {
@@ -54,7 +55,7 @@ const Login: React.FC = () => {
 
             setEmail('');
             setPassword('');
-            navigate('/');
+            void navigate('/');
         } catch {
             toast.error('Invalid email or password');
         } finally {
@@ -85,7 +86,7 @@ const Login: React.FC = () => {
 
                 <form onSubmit={handleLogin} className="space-y-5" noValidate>
                     <div>
-                        <FieldLabel htmlFor="email">Email</FieldLabel>
+                        <FieldLabel htmlFor="email" className="text-khadi-50">Email</FieldLabel>
                         <Input
                             type="email"
                             id="email"
@@ -99,7 +100,7 @@ const Login: React.FC = () => {
                     </div>
 
                     <div>
-                        <FieldLabel htmlFor="password">Password</FieldLabel>
+                        <FieldLabel htmlFor="password" className="text-khadi-50">Password</FieldLabel>
                         <div className="relative">
                             <Input
                                 type={showPassword ? 'text' : 'password'}
