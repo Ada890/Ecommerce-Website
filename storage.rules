@@ -24,9 +24,11 @@ service firebase.storage {
       allow write: if isAdmin();
     }
 
-    // Any other path: deny by default
+    // Category uploads live at the bucket root (e.g. Kurta/..., Shirts/...):
+    // product imagery is public-read, writes stay admin-only.
     match /{allPaths=**} {
-      allow read, write: if false;
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }
